@@ -98,7 +98,7 @@ export type DashboardData = {
   funnel: { stage: string; count: number}[];
   currentStanding: { current_stage: string; count: number }[];
   topSkills: { requirement: string; count: number}[];
-  stalled: { id: number; company: string; role: string; current_stage: string}[];
+  stalled: { id: number; company: string; role: string; current_stage: string; days_quiet: number}[];
 }
 
 export async function getDashboard(): Promise<DashboardData> {
