@@ -10,6 +10,7 @@
   --paper-line: #D4CBBA;
   --margin-line: rgba(140, 59, 46, 0.35);
   --paper-light: #F8F5EC;
+  --paper-sheet: rgba(232, 225, 210, 0.9);
 }
 
 /* Reset default browser spacing so padding/borders behave predictably */
@@ -69,6 +70,8 @@ Everything sits inside this centered column. */
   padding: 56px 24px;
   position: relative;
   z-index: 1;
+  background-color: var(--paper-sheet);
+  min-height: 100vh;
 }
 
 /* HEADER (top of the page) */
@@ -345,13 +348,74 @@ Everything sits inside this centered column. */
 }
 
 .skill-track {
-  height: 3px;
+  height:6px;
   background-color: var(--rule);
 }
 
 .skill-fill {
-  height: 3px;
+  height: 6px;
   background-color: var(--pine);
+}
+
+.stage-strip {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 18px;
+  margin-bottom: 40px;
+}
+
+.stage-box {
+  flex: 1 1 100px;
+  padding: 4px 14px 0 0;
+}
+
+/* The small colored bar above each number. The colors match the tabs in Open cases */
+.stage-bar {
+  width: 20px;
+  height: 4px;
+  background-color: var(--rule);
+}
+.stage-bar.moving {
+  background-color: var(--pine);
+}
+.stage-bar.stalled {
+  background-color: var(--rust);
+}
+.stage-bar.waiting {
+  background-color: var(--amber);
+}
+
+.stage-number {
+  font-family: 'Fraunces', serif;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.stage-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* The funnel and the skills sit side by side, and stack when there's no room */
+.standing-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 56px;
+  margin-bottom: 40px;
+}
+
+.quiet-list {
+  border-top: 1px solid var(--ink);
+}
+
+.quiet-days {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* =======

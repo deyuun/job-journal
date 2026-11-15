@@ -52,12 +52,6 @@ export default function Dashboard(){
     }
   }
 
-  // const maxSkillCount = Math.max(
-  //   ...data.topSkills.map((skill) => skill.count),
-  //   1
-  // )
-
-  // The biggest skill count, so the bars can be drawn as a share of it
   let maxSkillCount = 1;
   for (const skill of data.topSkills) {
     if (Number(skill.count) > maxSkillCount) {
@@ -69,17 +63,20 @@ export default function Dashboard(){
     <div>
       <section>
         <p className="section-label">Right now</p>
-        {data.currentStanding.map((item) => (
-          <div className="tally-line" key={item.current_stage}>
-            <span>{item.current_stage}</span>
-            <span>{item.count}</span>
-          </div>
-        ))}
+        <div className="stage-strip">
+          {rightNow.map((item) => (
+            <div className="stage-box" key={item.stage}>
+              <div className={`stage-bar ${stageClass(item.stage)}`}/>
+              <div className="stage-number">{item.count}</div>
+              <div className="stage-name">{item.stage}</div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section style={{marginTop: 36}}>
         <p className="section-label">Where applications have been</p>
-        {data.funnel.map((item) => (
+        {everReached.map((item) => (
           <div className="tally-line" key={item.stage}>
             <span>{item.stage}</span>
             <span>{item.count}</span>
@@ -97,7 +94,7 @@ export default function Dashboard(){
             </div>
 
             <div className="skill-track">
-              <div className="skill-fill" style={{ width: `${(skill.count / maxSkillCount) * 100}%` }} />
+              <div className="skill-fill" style={{ width: `${(Number(skill.count) / maxSkillCount) * 100}%` }} />
             </div>
           </div>
         ))}
@@ -106,18 +103,26 @@ export default function Dashboard(){
       {data.stalled.length > 0 && (
         <section style={{marginTop: 36}}>
           <p className="section-label">Gone quiet past 14 days</p>
-          {data.stalled.map((item) => (
-            <div className="ledger-row" key={item.id}>
-              <div className="tab stalled" />
-              <div className="ledger-company">{item.company}</div>
-              <div className="ledger-role">{item.role}</div>
-              <div style={{fontFamily: "IBM Plex Mono, monospace", fontSize: 12}}>{item.current_stage}</div>
-            </div>
-          ))}
-
+          <div className="quiet-list">
+            {data.stalled.map((item) => (
+              <div className="ledger-row" key={item.id}>
+                <div className="tab stalled" />
+                <div className="ledger-company">{item.company}</div>
+                <div className="ledger-role">{item.role}</div>
+                
+                <div className="quiet-days">
+                  {item.current_stage}, {Number(item.days_quiet)} days
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
       )}
       
     </div>
   )
 }
+// feat(frontend): restyle standing page with strip, add stalled list count days
+// - right now a strip of big numbers. Stages are shown in pipeline order, and counts are turned into numbers
+// - the stalled list now says how many it has been since each application's last change, longest quiet first
+// - put the page on a lightly veiled sheet
