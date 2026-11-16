@@ -589,44 +589,36 @@ export default function ApplicationsList() {
                             </label>
 
                             <div className='link-field'>
-                            <label>
-                              Link{' '}
-                              <input
-                                className='detail-input'
-                                placeholder='https://...'
-                                value={linkValue}
-                                onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value })}
-                              />
-                            </label>
+                              <label>
+                                Link{' '}
+                                <input
+                                  className='detail-input'
+                                  placeholder='https://...'
+                                  value={linkValue}
+                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value })}
+                                />
+                              </label>
 
-                            {canSaveDetails && (
-                              <button onClick={() => handleDetailsSave(app.id)} style={linkButtonStyle}>
-                                save
-                              </button>
-                            )}
+                              {canSaveDetails && (
+                                <button onClick={() => handleDetailsSave(app.id)} style={linkButtonStyle}>
+                                  save
+                                </button>
+                              )}
 
-                            {openHref !== '' && (
-                              <a href={openHref} target='_blank' rel='noopener noreferrer'>
-                                open
-                              </a>
-                            )}
-</div>
+                              {openHref !== '' && (
+                                <a href={openHref} target='_blank' rel='noopener noreferrer'>
+                                  open
+                                </a>
+                              )}
+                          </div>
                           </div>
                           {detailsError !== "" && (
                             <p style={{ color: "var(--rust)", fontSize: 12, margin: "0 0 12px" }}>{detailsError}</p>
                           )}
     
                           <div style={{ marginBottom: 12 }}>
-                            <div
-                              style={{
-                                fontFamily: 'Fraunces, serif',
-                                
-                                fontSize: 13,
-                                color: 'var(--ink-soft)',
-                                marginBottom: 6,
-                              }}
-                            >
-                              Journal (notes)
+                            <div className='logbook'>
+                              Logbook:
                             </div>
 
                             {!timelineReady && (
@@ -686,14 +678,13 @@ export default function ApplicationsList() {
                                         )}
 
                                         {item.kind === 'note' && !isEditingThis && (
-                                          <div style={{ whiteSpace: 'pre-wrap' }}>{item.text}</div>
+                                          <div className='note-text'>{item.text}</div>
                                         )}
 
                                         {item.kind === 'note' && isEditingThis && (
                                           <div>
                                             <textarea
-                                              className='detail-input'
-                                              style={{ width: '100%', minHeight: 56, resize: 'vertical' }}
+                                              className='note-box'
                                               value={editText}
                                               onChange={(e) => setEditingNote({ id: item.id, text: e.target.value })}
                                             />
@@ -741,8 +732,8 @@ export default function ApplicationsList() {
 
                             <div style={{ marginTop: 8 }}>
                               <textarea
-                                className='detail-input'
-                                style={{ width: '100%', minHeight: 20, resize: 'vertical' }}
+                                className='note-box'
+                                style={{ minHeight: 20}}
                                 placeholder='Write what happened...'
                                 value={noteDraft}
                                 onChange={(e) => setNoteDraft(e.target.value)}
