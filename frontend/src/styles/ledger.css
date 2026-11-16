@@ -316,6 +316,47 @@ Everything sits inside this centered column. */
   color: var(--ink);
 }
 
+/* The row  of small fields at the top of expanded application*/
+.detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-bottom: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* The Link field takes whatever room is left in the row, with save and
+   open at its right end. This bring the row moves to the next line together. */
+.link-field {
+  flex: 1 1 300px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.link-field label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.link-field .detail-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-field a {
+  color: var(--pine);
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
 /*=== DASHBOARD ===*/
 .tally-line {
   display: flex;
