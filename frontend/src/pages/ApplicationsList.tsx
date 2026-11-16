@@ -558,7 +558,7 @@ export default function ApplicationsList() {
                             background: 'var(--paper-raised)',
                             border: '1px solid var(--rule)',
                             borderTop: 'none',
-                            padding: '16px 20px',
+                            padding: '20px 22px 22px',
                             fontSize: 14,
                             lineHeight: 1.6,
                           }}
