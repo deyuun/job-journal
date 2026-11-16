@@ -14,7 +14,7 @@ export default function App() {
       <div className="masthead">
         <div>
           <h1>The Job Journal</h1>
-          <p className="tagline">A case file on my own job search.</p>
+          <p className="tagline">One application at a time.</p>
         </div>
 
         <svg
@@ -45,8 +45,8 @@ export default function App() {
 
       <nav className="nav-tabs">
         <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
-        <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>open cases</a>
-        <a className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>standing</a>
+        <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>
+        <a className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>insights</a>
       </nav>
 
       {page === "add" && <AddApplication />}
