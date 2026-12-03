@@ -12,9 +12,12 @@ export default function App() {
   return (
     <div className="sheet">
       <div className="masthead">
-        <div>
-          <h1>The Job Journal</h1>
-          <p className="tagline">One application at a time.</p>
+        <div className="masthead-title">
+          <img className="masthead-logo" src="public/favicon-512.png" alt="" width="56" height="56" />
+          <div>
+            <h1>The Job Journal</h1>
+            <p className="tagline">One application at a time.</p>
+          </div>
         </div>
 
         <svg

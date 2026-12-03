@@ -84,6 +84,19 @@ Everything sits inside this centered column. */
   padding-bottom: 18px;
   margin-bottom: 36px;
 }
+
+.masthead-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.masthead-logo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
 /* Tagline under title */
 .tagline {
   font-family: 'Fraunces', serif;
@@ -302,6 +315,10 @@ Everything sits inside this centered column. */
 }
 
 .ledger-role {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
   font-size: 14px;
   color: var(--ink-soft);
   flex: 1;
