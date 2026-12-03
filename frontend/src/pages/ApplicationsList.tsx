@@ -391,7 +391,7 @@ export default function ApplicationsList() {
   }
 
   if (loading) {
-    return <p style={{ color: 'var(--ink-soft)' }}>Loading...</p>;
+    return <p style={{ color: 'var(--ink-soft)' }}>Retrieving records...</p>;
   }
   if (apps.length === 0) {
     return (
@@ -622,7 +622,7 @@ export default function ApplicationsList() {
                             </div>
 
                             {!timelineReady && (
-                              <p style={{ color: 'var(--ink-soft)', fontSize: 12, margin: 0 }}>Loading journal...</p>
+                              <p style={{ color: 'var(--ink-soft)', fontSize: 12, margin: 0 }}>Retrieving journal entries...</p>
                             )}
 
                             {timelineReady && (
