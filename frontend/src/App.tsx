@@ -13,7 +13,7 @@ export default function App() {
     <div className="sheet">
       <div className="masthead">
         <div className="masthead-title">
-          <img className="masthead-logo" src="public/favicon-512.png" alt="" width="56" height="56" />
+          <img className="masthead-logo" src="public/favicon-512.png?v=2" alt="" width="56" height="506" />
           <div>
             <h1>The Job Journal</h1>
             <p className="tagline">One application at a time.</p>
