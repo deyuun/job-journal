@@ -558,114 +558,67 @@ export default function ApplicationsList() {
                             background: 'var(--paper-raised)',
                             border: '1px solid var(--rule)',
                             borderTop: 'none',
-                            padding: '16px 20px',
+                            padding: '20px 22px 22px',
                             fontSize: 14,
                             lineHeight: 1.6,
                           }}
                         >
-                          <div
-                              style={{
-                                marginBottom: 12,
-                                fontFamily: 'IBM Plex Mono, monospace',
-                                fontSize: 12,
-                                color: 'var(--ink-soft)',
-                              }}
-                            >
-                              <label>
-                                Applied on{' '}
-                                <input
-                                  className='date-input'
-                                  type='date'
-                                  value={toDateInputValue(app.dateApplied)}
-                                  onChange={(e) =>
-                                    handleDateChange(app.id, e.target.value)
-                                  }
-                                />
-                              </label>
-                          </div>
-                            
-                          <div
-                              style={{
-                                marginBottom: 12,
-                                fontFamily: "IBM Plex Mono, monospace",
-                                fontSize: 12,
-                                color: "var(--ink-soft)",
-                              }}
-                            > 
-                              <label>
-                                Platform{" "}
-                                <select
-                                  className='detail-input'
-                                  value={platformValue}
-                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: e.target.value, jobUrl: linkValue})}
-                                >
-                                  <option value="">Select Platform</option>
-                                  {PLATFORMS.map((name) => (
-                                    <option key={name} value={name}>{name}</option>
-                                  ))}
-                                </select>
-                              </label>
-                          </div>
-
-                          <div
-                            style={{
-                              marginBottom: 12,
-                              fontFamily: "IBM Plex Mono, monospace",
-                              fontSize: 12,
-                              color: "var(--ink-soft)"
-                            }}>
+                          <div className='detail-row'>
                             <label>
-                              Link{" "}
+                              Applied on{' '}
                               <input
-                                className='detail-input'
-                                style={{ width: 280 }}
-                                placeholder='https://...'
-                                value={linkValue}
-                                onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value})}
+                                className='date-input'
+                                type='date'
+                                value={toDateInputValue(app.dateApplied)}
+                                onChange={(e) => handleDateChange(app.id, e.target.value)}                           
                               />
                             </label>
-                            {canSaveDetails && (
-                              <button
-                                onClick={() => handleDetailsSave(app.id)}
-                                style={{
-                                  marginLeft: 8,
-                                  background: "transparent",
-                                  border: "none",
-                                  color: "var(--pine)",
-                                  cursor: "pointer",
-                                  fontSize: 12,
-                                  fontFamily: "IBM Plex Mono, monospace",
-                                }}
+
+                            <label>
+                              Platform{' '}
+                              <select
+                                className='detail-input'
+                                value={platformValue}
+                                onChange={(e) => setDetailsDraft({id: app.id, platform: e.target.value, jobUrl: linkValue})}
                               >
-                                save
-                              </button>
-                            )}
-                            {openHref !== "" && (
-                              <a
-                                href={openHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ marginLeft: 8, color: "var(--pine)" }}
-                              >
-                                open
-                              </a>
-                            )}
+                                <option value=''>Select platform</option>
+                                {PLATFORMS.map((name) => (
+                                  <option key={name} value={name}>{name}</option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <div className='link-field'>
+                              <label>
+                                Link{' '}
+                                <input
+                                  className='detail-input'
+                                  placeholder='https://...'
+                                  value={linkValue}
+                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value })}
+                                />
+                              </label>
+
+                              {canSaveDetails && (
+                                <button onClick={() => handleDetailsSave(app.id)} style={linkButtonStyle}>
+                                  save
+                                </button>
+                              )}
+
+                              {openHref !== '' && (
+                                <a href={openHref} target='_blank' rel='noopener noreferrer'>
+                                  open
+                                </a>
+                              )}
+                          </div>
                           </div>
                           {detailsError !== "" && (
                             <p style={{ color: "var(--rust)", fontSize: 12, margin: "0 0 12px" }}>{detailsError}</p>
                           )}
     
                           <div style={{ marginBottom: 12 }}>
-                            <div
-                              style={{
-                                fontFamily: 'Fraunces, serif',
-                                
-                                fontSize: 13,
-                                color: 'var(--ink-soft)',
-                                marginBottom: 6,
-                              }}
-                            >
-                              Journal (notes)
+                            <div className='logbook'>
+                              Logbook:
                             </div>
 
                             {!timelineReady && (
@@ -725,14 +678,13 @@ export default function ApplicationsList() {
                                         )}
 
                                         {item.kind === 'note' && !isEditingThis && (
-                                          <div style={{ whiteSpace: 'pre-wrap' }}>{item.text}</div>
+                                          <div className='note-text'>{item.text}</div>
                                         )}
 
                                         {item.kind === 'note' && isEditingThis && (
                                           <div>
                                             <textarea
-                                              className='detail-input'
-                                              style={{ width: '100%', minHeight: 56, resize: 'vertical' }}
+                                              className='note-box'
                                               value={editText}
                                               onChange={(e) => setEditingNote({ id: item.id, text: e.target.value })}
                                             />
@@ -780,8 +732,8 @@ export default function ApplicationsList() {
 
                             <div style={{ marginTop: 8 }}>
                               <textarea
-                                className='detail-input'
-                                style={{ width: '100%', minHeight: 20, resize: 'vertical' }}
+                                className='note-box'
+                                style={{ minHeight: 20}}
                                 placeholder='Write what happened...'
                                 value={noteDraft}
                                 onChange={(e) => setNoteDraft(e.target.value)}
