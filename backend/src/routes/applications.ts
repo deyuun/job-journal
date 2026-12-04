@@ -22,9 +22,15 @@ router.post("/", async (req, res) => {
     jobUrl = parsed.data.jobUrl;
   }
 
+  // "" and "not given" both mean the post didn't say, saved as null
+  let jobType: string | null = null;
+  if (parsed.data.jobType) {
+    jobType = parsed.data.jobType
+  }
+
   const [newApp] = await database
     .insert(applications)
-    .values({company, role, jobDescription, platform, jobUrl, currentStage: "applied" })
+    .values({company, role, jobDescription, platform, jobUrl, jobType, currentStage: "applied" })
     .returning();
 
   if (!newApp) {
@@ -178,16 +184,21 @@ router.patch("/:id/details", async (req, res) => {
     jobUrl = parsed.data.jobUrl
   }
 
+  let jobType: string | null = null;
+  if (parsed.data.jobType !== "") {
+    jobType = parsed.data.jobType;
+  }
+
   await database
     .update(applications)
       .set({
-        platform, jobUrl
+        platform, jobUrl, jobType
       })
         .where((
           eq(applications.id, id)
         ))
 
-  res.json({ id, platform, jobUrl })
+  res.json({ id, platform, jobUrl, jobType })
 })
 
 type TimelineItem = {
