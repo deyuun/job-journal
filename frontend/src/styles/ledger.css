@@ -647,6 +647,26 @@ Everything sits inside this centered column. */
   flex-shrink: 0;
 }
 
+/* The column that holds the job type tag, so the tags line up down the list */
+.ledger-type {
+  width: 60px;
+  flex-shrink: 0;
+}
+
+/* The job type as a small stamp with a slight tilt */
+.type-tag {
+  display: inline-block;
+  border: 1px solid rgba(46, 93, 80, 0.35);
+  border-radius: 2px;
+  color: var(--pine);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  transform: rotate(-2deg);
+}
+
 .platform-dot {
   display: inline-block;
   width: 8px;
