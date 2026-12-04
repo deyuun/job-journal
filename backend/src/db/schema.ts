@@ -10,6 +10,7 @@ export const applications = pgTable("applications", {
   dateApplied: timestamp("date_applied").notNull().defaultNow(),
   platform: text("platform"),
   jobUrl: text("job_url"),
+  jobType: text("job_type"),
 })
 
 export const jobRequirements = pgTable("job_requirements", {
