@@ -7,6 +7,8 @@ export const PLATFORMS = [
   "Uplilft", "Others",
 ];
 
+export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"]
+
 export type Application = {
   id: number;
   company: string;
@@ -16,6 +18,7 @@ export type Application = {
   dateApplied: string;
   platform: string | null;
   jobUrl: string | null;
+  jobType: string | null;
 };
 
 export type TimelineItem = {
@@ -31,6 +34,7 @@ export async function createApplication(input: {
   jobDescription: string;
   platform: string;
   jobUrl: string;
+  jobType: string;
   // requirements: string[]; 
 }): Promise<Application> {
   const res = await fetch(`${BASE_URL}/applications`, {
@@ -116,12 +120,12 @@ export async function getDashboard(): Promise<DashboardData> {
   };
 }
 
-export async function updateDetails(id: number, platform: string, jobUrl: string): Promise<void> {
+export async function updateDetails(id: number, platform: string, jobUrl: string, jobType: string): Promise<void> {
   const res = await fetch(`${BASE_URL}/applications/${id}/details`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      platform, jobUrl
+      platform, jobUrl, jobType
     })
   })
 
