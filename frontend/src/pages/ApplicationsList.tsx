@@ -778,6 +778,7 @@ export default function ApplicationsList() {
                                 whiteSpace: 'pre-wrap',
                                 maxHeight: 300,
                                 overflow: 'auto',
+                                maxWidth: 760,
                               }}
                             >
                               {app.jobDescription}
