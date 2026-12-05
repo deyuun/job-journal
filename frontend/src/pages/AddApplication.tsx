@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createApplication, PLATFORMS } from "../api";
+import { createApplication, JOB_TYPES, PLATFORMS } from "../api";
 
 export default function AddApplication() {
   const [company, setCompany] = useState("");
@@ -9,6 +9,7 @@ export default function AddApplication() {
   const [error, setError] = useState("");
   const [platform, setPlatform] = useState("");
   const [jobUrl, setJobUrl] = useState("");
+  const [jobType, setJobType] = useState("");
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,11 +30,12 @@ export default function AddApplication() {
     setSaving(true);
     try {
       await createApplication({
-        company, role, platform, jobUrl: link, jobDescription
+        company, role, platform, jobUrl: link, jobType, jobDescription
       });
       setCompany("");
       setRole("");
       setPlatform("");
+      setJobType("");
       setJobUrl("");
       setJobDescription("");
     } catch {
@@ -69,6 +71,16 @@ export default function AddApplication() {
             <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
               <option value="">Where did you find it?</option>
               {PLATFORMS.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Job type (optional)</label>
+            <select value={jobType} onChange={(e) => setJobType(e.target.value)}>
+              <option value="">Not specified</option>
+              {JOB_TYPES.map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>

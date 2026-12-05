@@ -3,6 +3,7 @@ import {
   type Application,
   deleteApplication,
   getApplications,
+  JOB_TYPES,
   PLATFORMS,
   updateDate,
   updateStage,
@@ -65,6 +66,7 @@ type DetailsDraft = {
   id: number;
   platform: string;
   jobUrl: string;
+  jobType: string;
 }
 
 const STAGES = [
@@ -330,7 +332,7 @@ export default function ApplicationsList() {
     }
 
     try {
-      await updateDetails(id, detailsDraft.platform, link);
+      await updateDetails(id, detailsDraft.platform, link, detailsDraft.jobType);
     } catch {
       setDetailsError("Couldn't save the details.")
       return
@@ -444,10 +446,16 @@ export default function ApplicationsList() {
                     linkValue = app.jobUrl;
                   }
 
+                  let jobTypeValue = "";
+                  if (app.jobType) {
+                    jobTypeValue = app.jobType;
+                  }
+
                   let isEditingDetails = false;
                   if (detailsDraft !== null && detailsDraft.id === app.id) {
                     platformValue = detailsDraft.platform;
                     linkValue = detailsDraft.jobUrl;
+                    jobTypeValue = detailsDraft.jobType;
                     isEditingDetails = true;
                   }
                   
@@ -518,6 +526,10 @@ export default function ApplicationsList() {
                           {!app.platform && <span style={{ color: "var(--ink-soft)"}}>not set</span>}
                         </div>
 
+                        <div className='ledger-type'>
+                          {app.jobType && <span className='type-tag'>{app.jobType}</span>}
+                        </div>
+
                         <div className='ledger-date'>
                           {shortDate(app.dateApplied)}
                         </div>
@@ -579,11 +591,25 @@ export default function ApplicationsList() {
                               <select
                                 className='detail-input'
                                 value={platformValue}
-                                onChange={(e) => setDetailsDraft({id: app.id, platform: e.target.value, jobUrl: linkValue})}
+                                onChange={(e) => setDetailsDraft({id: app.id, platform: e.target.value, jobUrl: linkValue, jobType: jobTypeValue})}
                               >
                                 <option value=''>Select platform</option>
                                 {PLATFORMS.map((name) => (
                                   <option key={name} value={name}>{name}</option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label>
+                              Job type{' '}
+                              <select
+                                className='detail-input'
+                                value={jobTypeValue}
+                                onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: linkValue, jobType: e.target.value})}
+                              >
+                                <option value=''>Not specified</option>
+                                {JOB_TYPES.map((name) => (
+                                  <option key={name}value={name}>{name}</option>
                                 ))}
                               </select>
                             </label>
@@ -595,7 +621,7 @@ export default function ApplicationsList() {
                                   className='detail-input'
                                   placeholder='https://...'
                                   value={linkValue}
-                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value })}
+                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value, jobType: jobTypeValue })}
                                 />
                               </label>
 
@@ -610,7 +636,7 @@ export default function ApplicationsList() {
                                   open
                                 </a>
                               )}
-                          </div>
+                            </div>
                           </div>
                           {detailsError !== "" && (
                             <p style={{ color: "var(--rust)", fontSize: 12, margin: "0 0 12px" }}>{detailsError}</p>
@@ -752,6 +778,7 @@ export default function ApplicationsList() {
                                 whiteSpace: 'pre-wrap',
                                 maxHeight: 300,
                                 overflow: 'auto',
+                                maxWidth: 760,
                               }}
                             >
                               {app.jobDescription}

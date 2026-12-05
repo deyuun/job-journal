@@ -18,6 +18,11 @@ export const PLATFORMS = [
   "Others",
 ] as const;
 
+// The job types it can pick. Keep in sync with JOB_TYPES in the frontend's api
+export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"] as const;
+
+// "" means the post didn't say
+const optionalJobType = z.union([z.literal(""), z.enum(JOB_TYPES)]);
 // true only for real http:// or https:// links
 function isHttpLink(value: string): boolean {
   try {
@@ -49,6 +54,7 @@ export const createApplicationSchema = z.object({
   // requirements: z.array(z.string()).optional(),
   platform: z.enum(PLATFORMS, { error: "Pick the platform" }),
   jobUrl: optionalJobUrl.optional(),
+  jobType: optionalJobType.optional(),
 })
 
 export const updateStageSchema = z.object({
@@ -73,6 +79,7 @@ export const updateDateSchema = z.object({
 export const updateDetailsSchema = z.object({
   platform: z.enum(PLATFORMS, { error: "Pick the platform" }),
   jobUrl: optionalJobUrl,
+  jobType: optionalJobType,
 })
 
 // The shape of a note, used for both adding and editing. 
