@@ -37,8 +37,8 @@ router.get("/", async(_req, res) => {
       FROM stage_events
       GROUP BY application_id
     ) latest ON latest.application_id = a.id
-    WHERE latest.last_change < (NOW() AT TIME ZONE 'UTC') - INTERVAL '14 days'
-    AND a.current_stage NOT IN ('rejected', 'offer')
+    WHERE latest.last_change < (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
+    AND a.current_stage NOT IN ('rejected', 'offer', 'ghosted')
     ORDER BY latest.last_change ASC
   `)
 
