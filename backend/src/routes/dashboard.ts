@@ -42,10 +42,51 @@ router.get("/", async(_req, res) => {
     ORDER BY latest.last_change ASC
   `)
 
+  // How many applications on each platform have heard back.
+  // "replied" lists every application that has a stage entry other than
+  // applied or ghosted. The LEFT JOIN keeps applications that never replied,
+  // and COUNT(r.application_id) only counts the ones that did.
+  const repliesByPlatform = await database.execute(sql`
+    WITH replied AS (
+      SELECT DISTINCT application_id
+      FROM stage_events
+      WHERE stage NOT IN ('applied', 'ghosted')
+    )
+    SELECT a.platform,
+      COUNT(*) AS total,
+      COUNT(r.application_id) AS heard_back
+    FROM applications a
+    LEFT JOIN replied r ON r.application_id = a.id
+    WHERE a.platform IS NOT NULL
+    GROUP BY a.platform
+    ORDER BY total DESC, a.platform ASC
+    `)
+
+  // The same count, grouped by job type
+  const repliesByJobType = await database.execute(sql`
+    WITH replied AS (
+      SELECT DISTINCT application_id
+      FROM stage_events
+      WHERE stage NOT IN ('applied', 'ghosted')
+    )
+    SELECT a.job_type,
+      COUNT(*) AS total,
+      COUNT(r.application_id) AS heard_back
+    FROM applications a
+    LEFT JOIN replied r ON r.application_id = a.id
+    WHERE a.job_type IS NOT NULL
+    GROUP BY a.job_type
+    ORDER BY total DESC, a.job_type ASC
+    `
+
+  )
+
   res.json({
     funnel: funnel.rows, 
     currentStanding: currentStanding.rows, 
     topSkills: topSkills.rows, 
-    stalledApplications: stalledApplications.rows
+    stalledApplications: stalledApplications.rows,
+    repliesByPlatform: repliesByPlatform.rows,
+    repliesByJobType: repliesByJobType.rows,
   })
 })
