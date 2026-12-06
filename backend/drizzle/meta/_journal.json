@@ -29,6 +29,13 @@
       "when": 1796365571295,
       "tag": "0003_demonic_gideon",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796562381256,
+      "tag": "0004_greedy_tarot",
+      "breakpoints": true
     }
   ]
 }
