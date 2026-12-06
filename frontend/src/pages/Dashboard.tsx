@@ -14,6 +14,14 @@ function stageClass(stage: string) {
   return "waiting";
 }
 
+// How full a bar is the share of applications that heard back
+function replyWidth(heardBack: number, total: number): string {
+  if (total === 0) {
+    return "0%";
+  }
+  return `${(heardBack / total) * 100}%`;
+}
+
 export default function Dashboard(){
   const [data, setData] = useState<DashboardData | null>(null);
 
@@ -83,6 +91,24 @@ export default function Dashboard(){
     }
   }
 
+  const platformReplies: {name: string; total: number; heardBack: number}[] = [];
+  for (const item of data.repliesByPlatform) {
+    platformReplies.push({
+      name: item.platform,
+      total: Number(item.total),
+      heardBack: Number(item.heard_back),
+    })
+  }
+
+  const jobTypeReplies: {name: string; total: number; heardBack: number}[] = [];
+  for (const item of data.repliesByJobType) {
+    jobTypeReplies.push({
+      name: item.job_type,
+      total: Number(item.total),
+      heardBack: Number(item.heard_back),
+    })
+  }
+
   let quietSymbol = "+";
   if (quietOpen) {
     quietSymbol = "-";
@@ -117,7 +143,49 @@ export default function Dashboard(){
           </div>
         ))}
       </section>
+      {(platformReplies.length > 0 || jobTypeReplies.length > 0) && (
+        <section style={{marginTop: 36}}>
+          <p className="section-label">Employer responses</p>
+          <p className="insight-note">
+            Heard back means any stage after applied except ghosted. Applications with no platform or job type aren't counted.
+          </p>
 
+          {platformReplies.length > 0 && (
+            <div>
+              <p className="sub-label">By platform</p>
+              {platformReplies.map((item) => (
+                <div className="skill-line" key={item.name}>
+                  <div className="skill-head">
+                    <span>{item.name}</span>
+                    <span className="count">{item.heardBack} of {item.total}</span>
+                  </div>
+
+                  <div className="skill-track">
+                    <div className="skill-fill" style={{width: replyWidth(item.heardBack, item.total)}}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {jobTypeReplies.length > 0 && (
+            <div>
+              <p className="sub-label">By job type</p>
+              {jobTypeReplies.map((item) => (
+                <div className="skill-line" key={item.name}>
+                  <div className="skill-head">
+                    <span>{item.name}</span>
+                    <span className="count">{item.heardBack} of {item.total}</span>
+                  </div>
+                  <div className="skill-track">
+                    <div className="skill-fill" style={{width: replyWidth(item.heardBack, item.total)}}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       <section style={{marginTop: 36}}>
         <p className="section-label">What keeps getting asked for</p>
         {data.topSkills.map((skill) => (

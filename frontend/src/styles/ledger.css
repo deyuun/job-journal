@@ -543,6 +543,23 @@ Everything sits inside this centered column. */
   flex-shrink: 0;
 }
 
+/* The short italic line under a heading that explains how something is counted */
+.insight-note {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 6px 0;
+}
+
+/* The small label above each list, like "By platform" */
+.sub-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 18px 0 10px 0;
+}
+
 /* =======
    MONTH GROUPS (Open cases)
    One row per month. Click it to show that month's applications.
