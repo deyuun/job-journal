@@ -515,6 +515,34 @@ Everything sits inside this centered column. */
   flex-shrink: 0;
 }
 
+.quiet-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.quiet-title {
+  flex: 1;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.quiet-action {
+  background: transparent;
+  border: none;
+  color: var(--pine);
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* =======
    MONTH GROUPS (Open cases)
    One row per month. Click it to show that month's applications.
