@@ -4,7 +4,7 @@ import { applications, jobRequirements, notes, stageEvents } from "../db/schema.
 import { database } from "../db/index.js";
 import { desc, eq, and, asc } from "drizzle-orm";
 import z from "zod";
-import { extractRequirements } from "../services/llmExtract.js";
+import { extractPosting } from "../services/llmExtract.js";
 
 
 export const router = Router();
@@ -47,16 +47,21 @@ router.post("/", async (req, res) => {
   // v2: this ask the AI to read the JD instead of taking manually typed skills.
   // it's also wrapped in try/catch so a flaky free-tier API failure doesn't stop the application itself from saving. Extraction can be retried later.
   try {
-    const requirements = await extractRequirements(jobDescription);
-    if (requirements.length > 0) {
+    const posting = await extractPosting(jobDescription);
+    if (posting.requirements.length > 0) {
       await database.insert(jobRequirements).values(
-        requirements.map((requirement) => ({
+        posting.requirements.map((requirement) => ({
           applicationId: newApp.id,
           requirement,
           source: "ai",
         }))
       )
     }
+
+    await database
+      .update(applications)
+      .set({degree: posting.degree, minYears: posting.minYears})
+      .where(eq(applications.id, newApp.id))
   } catch (error) {
     console.error("Extraction failed, application still saved:", error)
   }

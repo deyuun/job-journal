@@ -1,18 +1,33 @@
-import { extractedRequirementsSchema } from "../validators/schemas.js";
+import { extractedPostingSchema } from "../validators/schemas.js";
 
-export async function extractRequirements(jobDescription: string): Promise<string[]>{
-  const prompt = `Extract the technical requirements from this job posting.
+// What the AI finds in a posting
+export type ExtractedPosting = {
+  requirements: string[];
+  degree: string | null;
+  minYears: number | null;
+}
 
-Rules:
+export async function extractPosting(jobDescription: string): Promise<ExtractedPosting>{
+  const prompt = `Extract facts from this job posting.
+
+Rules for "requirements":
 - Use short, standard names, like "React", "TypeScript", "SQL", "Git", "Playwright", "Azure", "Node.js".
 - One skill per item. Split combined phrases: "JavaScript or TypeScript" becomes "JavaScript" and "TypeScript".
 - Include only technologies, frameworks, languages, tools, and platforms.
-- Skip years of experience, soft skills, and generic phrases such as communication, teamwork, remote work, or quality mindset.
-- If the posting requires a degree, include one item: "Degree required". Do not include it if the posting says a degree is preferred, optional, or equivalent experience is accepted.
+- Skip years of experience, degrees, soft skills, and generic phrases such as communication, teamwork, remote work, or quality mindset.
 - No duplicates. Maximum 20 items.
 
+Rules for "degree":
+- "required" if the posting requires a college degree does not accept equivalent experience instead.
+- "preferred" if a degree is preferred or optional, or equivalent experience is accepted.
+- "none" if the posting doesn't mention a degree.
+
+Rules for "minYears":
+- The fewest years of experience the posting asks for, as a whole number. "1-2 years" is 1. "At least 3 years" is 3. "Fresh graduates welcome" is 0.
+- null if the posting doesn't say.
+
 Respond with ONLY valid JSON in this exact shape:
-{"requirements": ["item1", "item2"]}
+{"requirements": ["item1", "item2"], "degree": "none", "minYears": null}
 
 Job posting:
 ${jobDescription}`;
@@ -42,13 +57,18 @@ ${jobDescription}`;
 
   const data = await response.json();
   const choice = await data.choices[0];
-  const rawText = choice.message.content ?? "";
+  
+  let rawText = "";
+  if (choice.message.content) {
+    rawText = choice.message.content
+  }
 
   // Take everything from the first { to the last }, which also handles
   // code fences or stray text around the JSON
   const start = rawText.indexOf("{");
   const end = rawText.lastIndexOf("}");
-  let cleaned: string;
+  
+  let cleaned = rawText;
   if (start !== -1 && end > start) {
     // Found a { and a later }, so keep only what's between them
     cleaned = rawText.slice(start, end + 1);
@@ -61,7 +81,6 @@ ${jobDescription}`;
   // const cleaned = rawText.replace(/```json|```/g, "").trim();
 
   let parsed: unknown;
-
   try {
     parsed = JSON.parse(cleaned);
   } catch {
@@ -75,11 +94,25 @@ ${jobDescription}`;
     throw new Error("LLM did not return valid JSON");
   }
 
-  const result = extractedRequirementsSchema.safeParse(parsed);
+  const result = extractedPostingSchema.safeParse(parsed);
 
   if (!result.success) {
     throw new Error("LLM response didn't match the expected shape");
   }
 
-  return result.data.requirements;
+  // Only accept the three degree answers we asked for
+  let degree: string | null = null;
+  const answer = result.data.degree;
+  if (answer === "required" ||  answer === "preferred" || answer === "none") {
+    degree = answer
+  }
+
+  // Only accept a sensible whole number of years
+  let minYears: number | null = null;
+  const years = result.data.minYears;
+  if (typeof years === "number" && years >= 0 && years <= 30) {
+    minYears = Math.round(years);
+  }
+
+  return {requirements: result.data.requirements, degree, minYears};
 }

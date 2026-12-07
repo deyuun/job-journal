@@ -66,8 +66,10 @@ export const updateStageSchema = z.object({
 
 // This shape requires the AI to respond in. This validates the AI's JSON response
 // against this before trusting it, the same way it validates the incoming request bodies.
-export const extractedRequirementsSchema = z.object({
+export const extractedPostingSchema = z.object({
   requirements: z.array(z.string()),
+  degree: z.string().optional(),
+  minYears: z.number().nullable().optional(),
 })
 
 // Shape of a date edit. The date input on the page sends "YYYY-MM-DD"
