@@ -81,6 +81,41 @@ router.get("/", async(_req, res) => {
 
   )
 
+  const degrees = await database.execute(sql`
+    SELECT degree, COUNT(*) AS count
+    FROM applications
+    WHERE degree IS NOT NULL
+    GROUP BY degree
+  `)
+
+   // How many years of experience postings ask for, in four groups
+  const yearsAsked = await database.execute(sql`
+    SELECT
+      CASE
+        WHEN min_years IS NULL THEN 'not stated'
+        WHEN min_years <= 1 THEN '0-1 years'
+        WHEN min_years = 2 THEN '2 years'
+        ELSE '3+ years'
+      END AS bucket,
+      COUNT(*) AS count
+    FROM applications
+    WHERE degree IS NOT NULL
+    GROUP BY bucket
+  `)
+
+  // How many applications haven't been read yet
+  const unread = await database.execute(sql`
+    SELECT COUNT(*) AS count
+    FROM applications
+    WHERE degree IS NULL
+  `)
+
+  let unreadPostings = 0;
+  const unreadRow = unread.rows[0];
+  if (unreadRow) {
+    unreadPostings = Number(unreadRow.count);
+  }
+
   res.json({
     funnel: funnel.rows, 
     currentStanding: currentStanding.rows, 
@@ -88,5 +123,8 @@ router.get("/", async(_req, res) => {
     stalledApplications: stalledApplications.rows,
     repliesByPlatform: repliesByPlatform.rows,
     repliesByJobType: repliesByJobType.rows,
+    degrees: degrees.rows,
+    yearsAsked: yearsAsked.rows,
+    unreadPostings,
   })
 })
