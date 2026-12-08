@@ -105,8 +105,8 @@ export type DashboardData = {
   currentStanding: { current_stage: string; count: number }[];
   topSkills: { requirement: string; count: number}[];
   stalled: { id: number; company: string; role: string; current_stage: string; days_quiet: number}[];
-  repliesByPlatform: { platform: string; total: number; heard_back: number }[];
-  repliesByJobType: { job_type: string; total: number; heard_back: number }[];
+  repliesByPlatform: { platform: string; total: number; responded: number }[];
+  repliesByJobType: { job_type: string; total: number; responded: number }[];
   degrees: {degree: string; count: number}[];
   yearsAsked: {bucket: string; count: number}[];
   unreadPostings: number;

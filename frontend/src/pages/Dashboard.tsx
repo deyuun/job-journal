@@ -22,12 +22,12 @@ function stageClass(stage: string) {
   return "waiting";
 }
 
-// How full a bar is the share of applications that heard back
-function replyWidth(heardBack: number, total: number): string {
+// How full a bar is the share of applications that responded
+function replyWidth(responded: number, total: number): string {
   if (total === 0) {
     return "0%";
   }
-  return `${(heardBack / total) * 100}%`;
+  return `${(responded / total) * 100}%`;
 }
 
 export default function Dashboard(){
@@ -99,21 +99,21 @@ export default function Dashboard(){
     }
   }
 
-  const platformReplies: {name: string; total: number; heardBack: number}[] = [];
+  const platformReplies: {name: string; total: number; responded: number}[] = [];
   for (const item of data.repliesByPlatform) {
     platformReplies.push({
       name: item.platform,
       total: Number(item.total),
-      heardBack: Number(item.heard_back),
+      responded: Number(item.responded),
     })
   }
 
-  const jobTypeReplies: {name: string; total: number; heardBack: number}[] = [];
+  const jobTypeReplies: {name: string; total: number; responded: number}[] = [];
   for (const item of data.repliesByJobType) {
     jobTypeReplies.push({
       name: item.job_type,
       total: Number(item.total),
-      heardBack: Number(item.heard_back),
+      responded: Number(item.responded),
     })
   }
 
@@ -183,7 +183,8 @@ export default function Dashboard(){
         <section style={{marginTop: 36}}>
           <p className="section-label">Employer responses</p>
           <p className="insight-note">
-            Heard back means any stage after applied except ghosted. Applications with no platform or job type aren't counted.
+            Responses include applications that moved beyond
+            "applied", excluding ghosted applications.
           </p>
 
           {platformReplies.length > 0 && (
@@ -193,11 +194,11 @@ export default function Dashboard(){
                 <div className="skill-line" key={item.name}>
                   <div className="skill-head">
                     <span>{item.name}</span>
-                    <span className="count">{item.heardBack} of {item.total}</span>
+                    <span className="count">{item.responded} of {item.total}</span>
                   </div>
 
                   <div className="skill-track">
-                    <div className="skill-fill" style={{width: replyWidth(item.heardBack, item.total)}}/>
+                    <div className="skill-fill" style={{width: replyWidth(item.responded, item.total)}}/>
                   </div>
                 </div>
               ))}
@@ -211,10 +212,10 @@ export default function Dashboard(){
                 <div className="skill-line" key={item.name}>
                   <div className="skill-head">
                     <span>{item.name}</span>
-                    <span className="count">{item.heardBack} of {item.total}</span>
+                    <span className="count">{item.responded} of {item.total}</span>
                   </div>
                   <div className="skill-track">
-                    <div className="skill-fill" style={{width: replyWidth(item.heardBack, item.total)}}/>
+                    <div className="skill-fill" style={{width: replyWidth(item.responded, item.total)}}/>
                   </div>
                 </div>
               ))}

@@ -42,7 +42,7 @@ router.get("/", async(_req, res) => {
     ORDER BY latest.last_change ASC
   `)
 
-  // How many applications on each platform have heard back.
+  // How many applications on each platform have responded.
   // "replied" lists every application that has a stage entry other than
   // applied or ghosted. The LEFT JOIN keeps applications that never replied,
   // and COUNT(r.application_id) only counts the ones that did.
@@ -54,7 +54,7 @@ router.get("/", async(_req, res) => {
     )
     SELECT a.platform,
       COUNT(*) AS total,
-      COUNT(r.application_id) AS heard_back
+      COUNT(r.application_id) AS responded
     FROM applications a
     LEFT JOIN replied r ON r.application_id = a.id
     WHERE a.platform IS NOT NULL
@@ -71,7 +71,7 @@ router.get("/", async(_req, res) => {
     )
     SELECT a.job_type,
       COUNT(*) AS total,
-      COUNT(r.application_id) AS heard_back
+      COUNT(r.application_id) AS responded
     FROM applications a
     LEFT JOIN replied r ON r.application_id = a.id
     WHERE a.job_type IS NOT NULL
