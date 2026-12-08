@@ -19,6 +19,8 @@ export type Application = {
   platform: string | null;
   jobUrl: string | null;
   jobType: string | null;
+  degree: string | null;
+  minYears: number | null;
 };
 
 export type TimelineItem = {
@@ -105,6 +107,9 @@ export type DashboardData = {
   stalled: { id: number; company: string; role: string; current_stage: string; days_quiet: number}[];
   repliesByPlatform: { platform: string; total: number; heard_back: number }[];
   repliesByJobType: { job_type: string; total: number; heard_back: number }[];
+  degrees: {degree: string; count: number}[];
+  yearsAsked: {bucket: string; count: number}[];
+  unreadPostings: number;
 }
 
 export async function getDashboard(): Promise<DashboardData> {
@@ -121,6 +126,9 @@ export async function getDashboard(): Promise<DashboardData> {
     stalled: data.stalledApplications,
     repliesByPlatform: data.repliesByPlatform,
     repliesByJobType: data.repliesByJobType,
+    degrees: data.degrees,
+    yearsAsked: data.yearsAsked,
+    unreadPostings: data.unreadPostings,
   };
 }
 
@@ -197,5 +205,14 @@ export async function deleteStageEvent(id: number, eventId: number): Promise<voi
 
   if (!res.ok) {
     throw new Error("Failed to delete the stage entry")
+  }
+}
+
+export async function rereadPosting(id: number): Promise<void> {
+  const res = await fetch(`${BASE_URL}/applications/${id}/reread`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error("Failed to read the posting");
   }
 }
