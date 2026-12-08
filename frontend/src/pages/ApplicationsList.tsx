@@ -14,6 +14,7 @@ import {
   updateNote,
   deleteNote,
   deleteStageEvent,
+  rereadPosting,
 
 } from '../api';
 
@@ -197,6 +198,9 @@ export default function ApplicationsList() {
 
   const [noteError, setNoteError] = useState('');
 
+  const [readingId, setReadingId] = useState<number | null>(null);
+  const [readError, setReadError] = useState('');
+
   async function load() {
     const data = await getApplications();
     setApps(data);
@@ -299,6 +303,22 @@ export default function ApplicationsList() {
     loadTimeline(id);
   }
 
+  async function handleReadPosting(id: number) {
+    setReadingId(id);
+    setReadError('');
+
+    try {
+      await rereadPosting(id);
+    } catch {
+      setReadError("Couldn't read the posting. Try again in a minute.");
+      setReadingId(null);
+      return;
+    }
+
+    setReadingId(null);
+    load();
+  }
+
   async function handleDeleteStageEvent(id: number, eventId: number) {
     const confirmed = window.confirm(
       "Remove this stage change? If it's the latest one, the application goes back to the stage before it."
@@ -374,6 +394,7 @@ export default function ApplicationsList() {
     setNoteError('');
     setEditingNote(null);
     setTimeline(null);
+    setReadError('');
 
     if (expandedId === id) {
       setExpandedId(null);
@@ -477,6 +498,34 @@ export default function ApplicationsList() {
                   if (timeline !== null && timeline.appId === app.id) {
                     timelineReady = true;
                     timelineItems = timeline.items
+                  }
+
+                  // What the AI read from the posting, in words
+                  let readSummary = "not read yet";
+                  if (app.degree) {
+                    let degreeText = "no degree mentioned";
+                    if (app.degree === "required") {
+                      degreeText = "degree required";
+                    } else if (app.degree === "preferred") {
+                      degreeText = "degree preferred";
+                    }
+
+                    let yearsText = "years not stated";
+                    if (app.minYears === 0) {
+                      yearsText = "no experience asked";
+                    } else if (app.minYears !== null) {
+                      yearsText = `${app.minYears}+ years`;
+                    }
+
+                    readSummary = `${degreeText}, ${yearsText}`;
+                  }
+
+                  let readLabel = "read posting";
+                  if (app.degree) {
+                    readLabel = "read again";
+                  }
+                  if (readingId === app.id) {
+                    readLabel = "reading...";
                   }
 
                   return (
@@ -640,6 +689,20 @@ export default function ApplicationsList() {
                           </div>
                           {detailsError !== "" && (
                             <p style={{ color: "var(--rust)", fontSize: 12, margin: "0 0 12px" }}>{detailsError}</p>
+                          )}
+
+                          <div className='detail-row'>
+                            <span>Read from the posting: {readSummary}</span>
+                            <button
+                              onClick={() => handleReadPosting(app.id)}
+                              disabled={readingId === app.id}
+                              style={linkButtonStyle}
+                            >
+                              {readLabel}
+                            </button>
+                          </div>
+                          {readError !== '' && (
+                            <p style={{ color: 'var(--rust)', fontSize: 12, margin: '0 0 12px' }}>{readError}</p>
                           )}
     
                           <div style={{ marginBottom: 12 }}>
