@@ -3,6 +3,14 @@ import { type DashboardData, getDashboard, updateStage } from "../api"
 
 const STAGES = ["applied", "screen", "assessment", "interview", "final", "offer", "rejected", "ghosted"]
 
+const DEGREE_ROWS = [
+  {key: "required", label: "Degree required"},
+  {key: "preferred", label: "Degree preferred"},
+  {key: "none", label: "No degree mentioned"},
+];
+
+const YEAR_ROWS = ["0-1 years", "2 years", "3+ years", "not stated"];
+
 // This has the same colors from open cases
 function stageClass(stage: string) {
   if (["interview", "final", "offer"].includes(stage)) {
@@ -109,6 +117,34 @@ export default function Dashboard(){
     })
   }
 
+  // Postings the AI has read, split by what they say about a degree
+  let readTotal = 0;
+  const degreeRows: {label: string; count: number}[] = [];
+  for (const row of DEGREE_ROWS) {
+    const found = data.degrees.find((item) => item.degree === row.key);
+    let count = 0;
+    if (found) {
+      count = Number(found.count);
+    }
+    degreeRows.push({ label: row.label, count });
+    readTotal = readTotal + count;
+  }
+
+  const yearRows: {label: string; count: number}[] = [];
+  for (const label of YEAR_ROWS) {
+    const found = data.yearsAsked.find((item) => item.bucket === label);
+    let count = 0;
+    if (found) {
+      count = Number(found.count);
+    }
+    yearRows.push({ label, count });
+  }
+
+  let unreadText = "";
+  if (Number(data.unreadPostings) > 0) {
+    unreadText = ` ${data.unreadPostings} older applications haven't been read yet`
+  }
+
   let quietSymbol = "+";
   if (quietOpen) {
     quietSymbol = "-";
@@ -184,6 +220,40 @@ export default function Dashboard(){
               ))}
             </div>
           )}
+        </section>
+      )}
+      {readTotal > 0 && (
+        <section style={{marginTop: 36}}>
+          <p className="section-label">Requirements at a glance</p>
+          <p className="insight-note">
+            The AI reads these from each posting, so check one against its posting before you trust it.{unreadText}
+          </p>
+
+          <p className="sub-label">Degree</p>
+          {degreeRows.map((item) => (
+            <div className="skill-line" key={item.label}>
+              <div className="skill-head">
+                <span>{item.label}</span>
+                <span className="count">{item.count} of {readTotal}</span>
+              </div>
+              <div className="skill-track">
+                <div className="skill-fill" style={{ width: replyWidth(item.count, readTotal) }} />
+              </div>
+            </div>
+          ))}
+
+          <p className="sub-label">Years of experience asked</p>
+          {yearRows.map((item) => (
+            <div className="skill-line" key={item.label}>
+              <div className="skill-head">
+                <span>{item.label}</span>
+                <span className="count">{item.count} of {readTotal}</span>
+              </div>
+              <div className="skill-track">
+                <div className="skill-fill" style={{ width: replyWidth(item.count, readTotal) }} />
+              </div>
+            </div>
+          ))}
         </section>
       )}
       <section style={{marginTop: 36}}>
