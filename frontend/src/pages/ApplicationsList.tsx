@@ -514,10 +514,10 @@ export default function ApplicationsList() {
                     if (app.minYears === 0) {
                       yearsText = "no experience asked";
                     } else if (app.minYears !== null) {
-                      yearsText = `${app.minYears}+ years`;
+                      yearsText = `${app.minYears}+ years exp.`;
                     }
 
-                    readSummary = `${degreeText}, ${yearsText}`;
+                    readSummary = `${degreeText} · ${yearsText}`;
                   }
 
                   let readLabel = "read posting";
@@ -692,7 +692,7 @@ export default function ApplicationsList() {
                           )}
 
                           <div className='detail-row'>
-                            <span>Read from the posting: {readSummary}</span>
+                            <span>Read from the job post: {readSummary}</span>
                             <button
                               onClick={() => handleReadPosting(app.id)}
                               disabled={readingId === app.id}
