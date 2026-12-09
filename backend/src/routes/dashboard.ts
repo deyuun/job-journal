@@ -43,20 +43,20 @@ router.get("/", async(_req, res) => {
   `)
 
   // How many applications on each platform have responded.
-  // "replied" lists every application that has a stage entry other than
-  // applied or ghosted. The LEFT JOIN keeps applications that never replied,
-  // and COUNT(r.application_id) only counts the ones that did.
+  // "latest" holds each application's most recent stage that isn't ghosted.
+  // An application has responded when that stage is anything but applied.
   const repliesByPlatform = await database.execute(sql`
-    WITH replied AS (
-      SELECT DISTINCT application_id
+    WITH latest AS (
+      SELECT DISTINCT ON (application_id) application_id, stage
       FROM stage_events
-      WHERE stage NOT IN ('applied', 'ghosted')
+      WHERE stage <> 'ghosted'
+      ORDER BY application_id, occurred_at DESC, id DESC
     )
     SELECT a.platform,
       COUNT(*) AS total,
-      COUNT(r.application_id) AS responded
+      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
     FROM applications a
-    LEFT JOIN replied r ON r.application_id = a.id
+    LEFT JOIN latest l ON l.application_id = a.id
     WHERE a.platform IS NOT NULL
     GROUP BY a.platform
     ORDER BY total DESC, a.platform ASC
@@ -64,22 +64,21 @@ router.get("/", async(_req, res) => {
 
   // The same count, grouped by job type
   const repliesByJobType = await database.execute(sql`
-    WITH replied AS (
-      SELECT DISTINCT application_id
+    WITH latest AS (
+      SELECT DISTINCT ON (application_id) application_id, stage
       FROM stage_events
-      WHERE stage NOT IN ('applied', 'ghosted')
+      WHERE stage <> 'ghosted'
+      ORDER BY application_id, occurred_at DESC, id DESC
     )
     SELECT a.job_type,
       COUNT(*) AS total,
-      COUNT(r.application_id) AS responded
+      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
     FROM applications a
-    LEFT JOIN replied r ON r.application_id = a.id
+    LEFT JOIN latest l ON l.application_id = a.id
     WHERE a.job_type IS NOT NULL
     GROUP BY a.job_type
     ORDER BY total DESC, a.job_type ASC
-    `
-
-  )
+  `)
 
   const degrees = await database.execute(sql`
     SELECT degree, COUNT(*) AS count
