@@ -495,6 +495,113 @@ Everything sits inside this centered column. */
   color: var(--ink-soft);
 }
 
+/* Employer responses: one row per platform or job type */
+.square-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.square-name {
+  width: 120px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.squares {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* One square is one application. Filled means it responded. */
+.square {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--pine);
+  display: inline-block;
+}
+
+.square.filled {
+  background-color: var(--pine);
+}
+
+.square-more {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-left: 4px;
+}
+
+.square-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* The key under the heading that explains the squares */
+.square-legend {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 0 0 6px 0;
+}
+
+.square-legend .square {
+  vertical-align: middle;
+  margin: 0 6px 0 0;
+}
+
+.square-legend .square + span {
+  margin-right: 16px;
+}
+
+/* Degree and years: stamped boxes with a big number */
+.stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.stamp-box {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 8px 16px 6px 16px;
+  min-width: 112px;
+  transform: rotate(-1.5deg);
+}
+
+.stamp-box:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+/* A count of zero stays in place but fades, so the boxes with numbers stand out */
+.stamp-box.empty {
+  opacity: 0.55;
+}
+
+.stamp-number {
+  font-family: 'Fraunces', serif;
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.stamp-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* The funnel and the skills sit side by side, and stack when there's no room */
 .standing-columns {
   display: flex;
@@ -547,7 +654,7 @@ Everything sits inside this centered column. */
 .insight-note {
   font-family: 'Fraunces', serif;
   font-style: italic;
-  font-size: 14px;
+  font-size: 12px;
   color: var(--ink-soft);
   margin: 0 0 6px 0;
 }
@@ -555,7 +662,7 @@ Everything sits inside this centered column. */
 /* The small label above each list, like "By platform" */
 .sub-label {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
   margin: 18px 0 10px 0;
 }
