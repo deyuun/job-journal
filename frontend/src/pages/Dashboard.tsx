@@ -11,6 +11,54 @@ const DEGREE_ROWS = [
 
 const YEAR_ROWS = ["0-1 years", "2 years", "3+ years", "not stated"];
 
+type ReplyItem = {name: string; total: number; responded: number};
+
+const MAX_SQUARES = 20;
+
+// One entry per square: true = responded, false = no response yet.
+// The responded ones come first.
+function buildSquares(responded: number, total: number): boolean[] {
+  const squares: boolean[] = [];
+
+  let shown = total;
+  if (total > MAX_SQUARES) {
+    shown = MAX_SQUARES;
+  }
+
+  for (let i = 0; i < shown; i++) {
+    if (i < responded) {
+      squares.push(true);
+    } else {
+      squares.push(false);
+    }
+  }
+
+  return squares;
+}
+
+// One row: the name. a square per application, and the count in words
+function squareRow(item: ReplyItem) {
+  const squares = buildSquares(item.responded, item.total);
+  const hidden = item.total - squares.length;
+
+  return (
+    <div className="square-row" key={item.name}>
+      <span className="square-name">{item.name}</span>
+      <div className="squares" role="img" aria-label={`${item.name}: ${item.responded} responded out of ${item.total} sent`}>
+        {squares.map((isFilled, index) => {
+          let squareClass = "square";
+          if (isFilled) {
+            squareClass = "square filled";
+          }
+          return <span className={squareClass} key={index} />;
+        })}
+        {hidden > 0 && <span className="square-more">+{hidden}</span>}
+      </div>
+      <span className="square-count">{item.responded} responded</span>
+    </div>
+  )
+}
+
 // This has the same colors from open cases
 function stageClass(stage: string) {
   if (["interview", "final", "offer"].includes(stage)) {
@@ -99,7 +147,7 @@ export default function Dashboard(){
     }
   }
 
-  const platformReplies: {name: string; total: number; responded: number}[] = [];
+  const platformReplies: ReplyItem[] = [];
   for (const item of data.repliesByPlatform) {
     platformReplies.push({
       name: item.platform,
@@ -108,7 +156,7 @@ export default function Dashboard(){
     })
   }
 
-  const jobTypeReplies: {name: string; total: number; responded: number}[] = [];
+  const jobTypeReplies: ReplyItem[] = [];
   for (const item of data.repliesByJobType) {
     jobTypeReplies.push({
       name: item.job_type,
@@ -183,42 +231,24 @@ export default function Dashboard(){
         <section style={{marginTop: 36}}>
           <p className="section-label">Employer responses</p>
           <p className="insight-note">
-            Responses include applications that moved beyond
-            "applied", excluding ghosted applications.
+            Shows applications that received a response. Ghosted applications still count if a response came first. Applications without a platform or job type are excluded.
+          </p>
+          <p className="square-legend">
+            <span className="square filled" /> <span>responded</span>
+            <span className="square" /> <span>no response yet</span>
           </p>
 
           {platformReplies.length > 0 && (
             <div>
               <p className="sub-label">By platform</p>
-              {platformReplies.map((item) => (
-                <div className="skill-line" key={item.name}>
-                  <div className="skill-head">
-                    <span>{item.name}</span>
-                    <span className="count">{item.responded} of {item.total}</span>
-                  </div>
-
-                  <div className="skill-track">
-                    <div className="skill-fill" style={{width: replyWidth(item.responded, item.total)}}/>
-                  </div>
-                </div>
-              ))}
+              {platformReplies.map((item) => squareRow(item))}
             </div>
           )}
 
           {jobTypeReplies.length > 0 && (
             <div>
               <p className="sub-label">By job type</p>
-              {jobTypeReplies.map((item) => (
-                <div className="skill-line" key={item.name}>
-                  <div className="skill-head">
-                    <span>{item.name}</span>
-                    <span className="count">{item.responded} of {item.total}</span>
-                  </div>
-                  <div className="skill-track">
-                    <div className="skill-fill" style={{width: replyWidth(item.responded, item.total)}}/>
-                  </div>
-                </div>
-              ))}
+              {jobTypeReplies.map((item) => squareRow(item))}
             </div>
           )}
         </section>
