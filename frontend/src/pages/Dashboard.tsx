@@ -69,15 +69,6 @@ function stageClass(stage: string) {
   }
   return "waiting";
 }
-
-// How full a bar is the share of applications that responded
-function replyWidth(responded: number, total: number): string {
-  if (total === 0) {
-    return "0%";
-  }
-  return `${(responded / total) * 100}%`;
-}
-
 export default function Dashboard(){
   const [data, setData] = useState<DashboardData | null>(null);
 
@@ -257,34 +248,40 @@ export default function Dashboard(){
         <section style={{marginTop: 36}}>
           <p className="section-label">Requirements at a glance</p>
           <p className="insight-note">
-            The AI reads these from each posting, so check one against its posting before you trust it.{unreadText}
+            {readTotal} postings read by the AI. Check one against its posting before you trust it.{unreadText}
           </p>
 
           <p className="sub-label">Degree</p>
-          {degreeRows.map((item) => (
-            <div className="skill-line" key={item.label}>
-              <div className="skill-head">
-                <span>{item.label}</span>
-                <span className="count">{item.count} of {readTotal}</span>
-              </div>
-              <div className="skill-track">
-                <div className="skill-fill" style={{ width: replyWidth(item.count, readTotal) }} />
-              </div>
-            </div>
-          ))}
+          <div className="stamp-row">
+            {degreeRows.map((item) => {
+              let stampClass = "stamp-box";
+              if (item.count === 0) {
+                stampClass = "stamp-box empty";
+              }
+              return (
+                <div className={stampClass} key={item.label}>
+                  <div className="stamp-number">{item.count}</div>
+                  <div className="stamp-label">{item.label}</div>
+                </div>
+              );
+            })}
+          </div>
 
           <p className="sub-label">Years of experience asked</p>
-          {yearRows.map((item) => (
-            <div className="skill-line" key={item.label}>
-              <div className="skill-head">
-                <span>{item.label}</span>
-                <span className="count">{item.count} of {readTotal}</span>
-              </div>
-              <div className="skill-track">
-                <div className="skill-fill" style={{ width: replyWidth(item.count, readTotal) }} />
-              </div>
-            </div>
-          ))}
+          <div className="stamp-row">
+            {yearRows.map((item) => {
+              let stampClass = "stamp-box";
+              if (item.count === 0) {
+                stampClass = "stamp-box empty";
+              }
+              return (
+                <div className={stampClass} key={item.label}>
+                  <div className="stamp-number">{item.count}</div>
+                  <div className="stamp-label">{item.label}</div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
       <section style={{marginTop: 36}}>
