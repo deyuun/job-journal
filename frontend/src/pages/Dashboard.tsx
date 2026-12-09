@@ -4,9 +4,9 @@ import { type DashboardData, getDashboard, updateStage } from "../api"
 const STAGES = ["applied", "screen", "assessment", "interview", "final", "offer", "rejected", "ghosted"]
 
 const DEGREE_ROWS = [
-  {key: "required", label: "Degree required"},
-  {key: "preferred", label: "Degree preferred"},
-  {key: "none", label: "No degree mentioned"},
+  {key: "required", label: "required"},
+  {key: "preferred", label: "preferred"},
+  {key: "none", label: "not mentioned"},
 ];
 
 const YEAR_ROWS = ["0-1 years", "2 years", "3+ years", "not stated"];
