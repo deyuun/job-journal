@@ -667,6 +667,56 @@ Everything sits inside this centered column. */
   margin: 18px 0 10px 0;
 }
 
+/* The weekly summary box at the top of insights */
+.summary-box {
+  background-color: var(--paper-raised);
+  border: 1px solid var(--rule);
+  padding: 20px 22px;
+  margin-bottom: 40px;
+}
+
+/* The summary itself, in the serif so it reads like a line in the journal */
+.summary-text {
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.summary-empty {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 12px 0;
+}
+
+/* "Written Dec 9, 3:12 PM" and the notes under the button */
+.summary-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 8px 0 0 0;
+}
+
+/* The facts the summary was written from, shown when you open them */
+.facts-list {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  margin: 8px 0 0 26px;
+}
+
+.facts-list p {
+  margin: 0;
+}
+
+.facts-list .facts-title {
+  color: var(--ink);
+  margin-top: 8px;
+} 
+
 /* =======
    MONTH GROUPS (Open cases)
    One row per month. Click it to show that month's applications.
