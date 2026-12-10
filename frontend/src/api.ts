@@ -9,6 +9,39 @@ export const PLATFORMS = [
 
 export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"]
 
+export type WeekFacts = {
+  filed: {company: string; role: string; platform: string | null}[];
+  stageChanges: {company: string; role: string; stage: string; date: string}[];
+  notes: {company: string; date: string; text: string}[];
+  quietCount: number,
+  totalApplications: number;
+}
+
+export type WeeklySummary = {
+  summary: string | null;
+  writtenAt: string | null;
+  facts: WeekFacts | null;
+  cached: boolean;
+};
+
+export async function getSummary(): Promise<WeeklySummary> {
+  const res = await fetch(`${BASE_URL}/dashboard/summary`);
+  if (!res.ok) {
+    throw new Error("Failed to load the summary");
+  }
+  return res.json();
+}
+
+export async function writeSummary(): Promise<WeeklySummary> {
+  const res = await fetch(`${BASE_URL}/dashboard/summary`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error("Failed to write the summary");
+  }
+  return res.json();
+}
+
 export type Application = {
   id: number;
   company: string;
