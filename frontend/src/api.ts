@@ -9,6 +9,13 @@ export const PLATFORMS = [
 
 export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"]
 
+export type Period = "month" | "quarter" | "all";
+
+export type ResponsesData = {
+  repliesByPlatform: {platform: string; total: number; responded: number}[];
+  repliesByJobtype: {job_type: string; total: number; responded: number}[];
+}
+
 export type WeekFacts = {
   filed: {company: string; role: string; platform: string | null}[];
   stageChanges: {company: string; role: string; stage: string; date: string}[];
@@ -248,4 +255,13 @@ export async function rereadPosting(id: number): Promise<void> {
   if (!res.ok) {
     throw new Error("Failed to read the posting");
   }
+}
+
+export async function getResponses(period: Period): Promise<ResponsesData> {
+  const res = await fetch(`${BASE_URL}/dashboard/responses?period=${period}`);
+  if (!res.ok) {
+    throw new Error("Failed to load the response")
+  }
+
+  return res.json();
 }
