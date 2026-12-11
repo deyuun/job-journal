@@ -13,7 +13,7 @@ export type Period = "month" | "quarter" | "all";
 
 export type ResponsesData = {
   repliesByPlatform: {platform: string; total: number; responded: number}[];
-  repliesByJobtype: {job_type: string; total: number; responded: number}[];
+  repliesByJobType: {job_type: string; total: number; responded: number}[];
 }
 
 export type WeekFacts = {
