@@ -287,3 +287,63 @@ router.post("/summary", async (_req, res) => {
 
   res.json({ summary: text, writtenAt, facts, cached: false})
 })
+
+/**
+ * GET /dashboard/responses?period=month|quarter|all - The Employer responses numbers, for applications filed in the period.
+*/
+router.get("/responses", async (req, res) => {
+  // Only these two values narrow it. Anything else means all time.
+  const periodParam = req.query.period;
+  let period = "all";
+  if (periodParam === "month" || periodParam === "quarter") {
+    period = periodParam;
+  }
+
+  // The oldest filing date to count. -infinity means no limit
+  const since = sql`CASE ${period}::text
+    WHEN 'month' THEN (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
+    WHEN 'quarter' THEN (NOW() AT TIME ZONE 'UTC') - INTERVAL '90 days'
+    ELSE '-infinity'::timestamp
+  END`
+
+  const repliesByPlatform = await database.execute(sql`
+    WITH latest AS (
+      SELECT DISTINCT ON (application_id) application_id, stage
+      FROM stage_events
+      WHERE stage <> 'ghosted'
+      ORDER BY application_id, occurred_at DESC, id DESC
+    )
+    SELECT a.platform,
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
+    FROM applications a
+    LEFT JOIN latest l ON l.application_id = a.id
+    WHERE a.platform IS NOT NULL
+    AND a.date_applied >= ${since}
+    GROUP BY a.platform
+    ORDER BY total DESC, a.platform ASC
+  `)
+
+  const repliesByJobType = await database.execute(sql`
+    WITH latest AS (
+      SELECT DISTINCT ON (application_id) application_id, stage
+      FROM stage_events
+      WHERE stage <> 'ghosted'
+      ORDER BY application_id, occurred_at DESC, id DESC
+    )
+    SELECT a.job_type,
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
+    FROM applications a
+    LEFT JOIN latest l ON l.application_id = a.id
+    WHERE a.job_type IS NOT NULL
+    AND a.date_applied >= ${since}
+    GROUP BY a.job_type
+    ORDER BY total DESC, a.job_type ASC
+  `)
+
+  res.json({
+    repliesByPlatform: repliesByPlatform.rows,
+    repliesByJobType: repliesByJobType.rows,
+  })
+})
