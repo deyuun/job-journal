@@ -1,105 +1,158 @@
-# JobJournal (v2: AI skill extraction)
+# The Job Journal
 
-A personal job-application tracker built as a case file, not a generic dashboard.
-You log every application yourself and update its stage as things happen. The app
-shows you two things that are hard to see by eye: which applications have gone
-quiet, and which skills keep showing up across the postings you apply to.
+A case file for your own job search. Log every application, move it through
+the stages, write notes as things happen, and see what the whole search is
+telling you. An AI reads each posting for you and writes a short summary of
+your week.
 
 ## Live
 
 - **App:** https://jobjournal-ph.vercel.app
 - **API:** https://job-journal-api.onrender.com
 
-The backend is on Render's free tier, which sleeps after inactivity. The first
-request after idle time can take 20-30 seconds while it wakes up. Filing an
-application is also a bit slower than before, because the backend waits on the AI.
+The API is on Render's free tier, which sleeps when idle. The first request
+after a quiet spell can take 20 to 30 seconds.
 
 ## Features
 
-- **New entry:** log a company, role, and the full posting text. The skills are
-  extracted from the posting automatically.
-- **Open cases:** see every application, expand a row to re-read its posting,
-  change its stage with a dropdown, or delete it.
-- **Standing:** three views of your search
-  - *Right now*: how many applications currently sit at each stage
-  - *Where applications have been*: how many ever reached each stage
-  - *What keeps getting asked for*: the skills that appear most across your postings
-  - *Gone quiet*: applications with no stage change in 14 days
+### New entry
+- Company, role, platform (required), job type, a link to the post, and the
+  posting text pasted as written
+- Filing an entry saves it and reads the posting in the same step (see
+  [The AI parts](#the-ai-parts))
 
-## How AI extraction works
+### Records
+- Applications are grouped into one +/- row per month. The current month
+  starts open, and each month shows its count and a stage summary
+- Each row shows the platform with its brand color, a job type tag, the date,
+  and a stage dropdown. Long names are cut with "..." and show in full on hover
+- Expand a row to change the applied date, platform, job type, and link, and to
+  read the saved posting
+- The **logbook** is one dated list of every stage change and every note you
+  write. Notes can be added, edited, and deleted. A stage change can be
+  deleted too, except the first one, and deleting the latest one puts the
+  application back at its previous stage
 
-1. You paste a posting into **New entry** and file it.
-2. The backend saves the application and its first stage event.
-3. `services/llmExtract.ts` sends the posting to Groq (`openai/gpt-oss-20b`) and
-   asks for the requirements as JSON.
-4. The reply is parsed and checked with Zod before anything is trusted.
-5. Each skill is saved to `job_requirements` with `source: "ai"`.
+### Insights
+- **This week:** a short note about the last 7 days, written when you press a
+  button. The facts it was written from can be opened under
+- **Right now:** how many applications sit at each stage
+- **Where applications have been:** how many ever reached each stage
+- **Employer responses:** for each platform and job type, one square per
+  application, filled when it responded. A period picker covers the last 30
+  days, the last 3 months, or all time. Past 20 applications, one square stands
+  for several, and the key says how many
+- **Requirements at a glance:** how many postings require a degree, and how many
+  years of experience they ask for
+- **What keeps getting asked for:** the skills that appear most across postings
+- **Gone quiet past 30 days:** closed by default, with a `ghost` link on
+  each row
 
-This is the only place the app uses AI. The dashboard is plain SQL counting
-stored rows, so it works the same whether a skill was typed or extracted.
+## The AI parts
 
-**If extraction fails** (rate limit, Groq outage, unparseable reply), the
-application still saves. It just has no skills, and the error is logged with
-Groq's response body.
+The AI is used in three places, and the rest of the app never depends on it
+succeeding.
 
-**Known limits**
-- Extraction runs once, when the application is created. There is no retry.
-- Skill names are not normalized, so "REST" and "REST APIs" count separately.
-- Extracted skills can't be edited from the UI.
-- Applications filed before v2 keep their manually typed skills (`source: "manual"`).
-- Groq retires models over time. The original model was retired in Aug 2026.
+| What | When | What it does |
+|---|---|---|
+| Reading a posting | When you file an entry, or press `read posting` on an older one | Pulls out the skills, whether a degree is required, and the fewest years of experience asked |
+| Weekly summary | When you press the button on the insights page | Puts the last 7 days into a few sentences |
+| Nothing else | | Counts, charts, and the quiet list are all SQL |
 
-## How data flows
+## Project structure
 
-1. `AddApplication.tsx` calls `createApplication()` in `api.ts`, which sends
-   `POST /applications` with company, role, and posting text.
-2. The backend inserts into `applications`, adds the first `stage_events` row
-   ("applied"), then runs the AI extraction.
-3. Changing a stage fires `PATCH /applications/:id/stage`. It updates
-   `applications.current_stage` and adds a `stage_events` row. History is only
-   ever appended to, never overwritten.
-4. Deleting an application removes its `stage_events` and `job_requirements`
-   rows first, then the application itself.
-5. `GET /dashboard` runs SQL queries over your stored data for the Standing page.
-
-## Setup
-
-**Backend**
-```bash
-cd backend
-cp .env.example .env
-# fill in DATABASE_URL (any Postgres) and GROQ_API_KEY (free at console.groq.com)
-npm install
-npx drizzle-kit generate
-npx drizzle-kit migrate
-npm run dev          # http://localhost:4000
+```
+backend/
+  src/
+    db/           schema.ts, index.ts
+    routes/       applications.ts, dashboard.ts
+    services/     llmExtract.ts   the only file that calls an AI
+    validators/   schemas.ts
+    index.ts
+  drizzle/        migrations, committed
+frontend/
+  public/         favicon and the share image
+  src/
+    pages/        AddApplication.tsx, ApplicationsList.tsx, Dashboard.tsx
+    styles/       ledger.css
+    api.ts        every call to the backend
+    App.tsx
 ```
 
-**Frontend**
+## API
+
+| Route | Does |
+|---|---|
+| `POST /applications` | File an entry and read its posting |
+| `GET /applications` | List everything, newest first |
+| `PATCH /applications/:id/stage` | Change the stage and add a logbook entry |
+| `PATCH /applications/:id/date` | Change the applied date |
+| `PATCH /applications/:id/details` | Change platform, job type, and link |
+| `POST /applications/:id/reread` | Read a saved posting again |
+| `DELETE /applications/:id` | Delete an application and everything under it |
+| `GET /applications/:id/timeline` | Stage changes and notes in one dated list |
+| `POST /applications/:id/notes` | Add a note |
+| `PATCH` / `DELETE /applications/:id/notes/:noteId` | Edit or delete a note |
+| `DELETE /applications/:id/stage-events/:eventId` | Remove a stage change |
+| `GET /dashboard` | The insights numbers |
+| `GET /dashboard/responses?period=month\|quarter\|all` | Employer responses for a period |
+| `GET` / `POST /dashboard/summary` | Read, or write, the weekly summary |
+| `GET /api/health` | A quick check that the server is up |
+
+## Database
+
+Four tables:
+- `applications`: company, role, posting, current stage, applied date, platform,
+  job type, link, degree, and minimum years
+- `stage_events`: one row for every stage change, so history is never overwritten
+- `job_requirements`: the skills read from each posting
+- `notes`: your dated notes, one per row
+
+## Running it locally
+
+You need Node.js 20.19 or newer, a PostgreSQL database (local, or a free one on
+Neon), and a free Groq API key.
+
+```bash
+cd backend
+cp .env.example .env     # fill in DATABASE_URL and GROQ_API_KEY
+npm install
+npx drizzle-kit migrate  # applies every migration in drizzle/
+npm run dev              # http://localhost:4000
+```
+
 ```bash
 cd frontend
 npm install
-npm run dev          # http://localhost:5173
+npm run dev              # http://localhost:5173
 ```
 
-## Deployment
+| Variable | Where | What |
+|---|---|---|
+| `DATABASE_URL` | backend | PostgreSQL connection string |
+| `GROQ_API_KEY` | backend | Groq API key |
+| `PORT` | backend | Optional, defaults to 4000 |
+| `VITE_API_URL` | frontend | Optional, defaults to `http://localhost:4000` |
 
-- **Database:** Neon (free tier, no expiry)
-- **Backend:** Render (free tier, Node web service)
-- **Frontend:** Vercel (Vite preset)
+Run `npx drizzle-kit generate` only after you change `schema.ts`. It writes a
+new migration, and `migrate` applies it.
 
-The frontend reads its API address from `VITE_API_URL` and falls back to
-`http://localhost:4000`, so local development needs no setup. The backend reads
-`DATABASE_URL` and `GROQ_API_KEY`. On each platform these are set in the
-dashboard, separate from the local `.env` files.
+## Deploying
 
-## Reviewing how this was built
+- **Database:** Neon
+- **Backend:** Render, with the root directory `backend`, build command
+  `npm install && npm run build`, start command `npm start`, and the two backend
+  variables set in its dashboard
+- **Frontend:** Vercel, with the root directory `frontend`, the Vite preset, and
+  `VITE_API_URL` pointing at the Render URL
 
-The repo has one small commit per step, oldest first:
+Migrations don't run on deploy. Before merging a branch that adds one, run it
+against the production database by hand, with the connection string in quotes:
+
 ```bash
-git log --oneline --reverse
+DATABASE_URL='your-connection-string' npx drizzle-kit migrate
 ```
 
-## Not built
+## License
 
-No auth, no email integration, no scraping. Stage changes are manual.
+MIT
