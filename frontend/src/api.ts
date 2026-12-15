@@ -145,8 +145,6 @@ export type DashboardData = {
   currentStanding: { current_stage: string; count: number }[];
   topSkills: { requirement: string; count: number}[];
   stalled: { id: number; company: string; role: string; current_stage: string; days_quiet: number}[];
-  repliesByPlatform: { platform: string; total: number; responded: number }[];
-  repliesByJobType: { job_type: string; total: number; responded: number }[];
   degrees: {degree: string; count: number}[];
   yearsAsked: {bucket: string; count: number}[];
   unreadPostings: number;
@@ -164,8 +162,6 @@ export async function getDashboard(): Promise<DashboardData> {
     currentStanding: data.currentStanding,
     topSkills: data.topSkills,
     stalled: data.stalledApplications,
-    repliesByPlatform: data.repliesByPlatform,
-    repliesByJobType: data.repliesByJobType,
     degrees: data.degrees,
     yearsAsked: data.yearsAsked,
     unreadPostings: data.unreadPostings,

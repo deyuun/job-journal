@@ -418,7 +418,7 @@ export default function Dashboard(){
           </div>
         ))}
       </section>
-            {showResponses && (
+      {showResponses && (
         <section style={{marginTop: 36}}>
           <p className="section-label">Employer responses</p>
 

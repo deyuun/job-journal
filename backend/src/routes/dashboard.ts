@@ -143,44 +143,6 @@ router.get("/", async(_req, res) => {
     ORDER BY latest.last_change ASC
   `)
 
-  // How many applications on each platform have responded.
-  // "latest" holds each application's most recent stage that isn't ghosted.
-  // An application has responded when that stage is anything but applied.
-  const repliesByPlatform = await database.execute(sql`
-    WITH latest AS (
-      SELECT DISTINCT ON (application_id) application_id, stage
-      FROM stage_events
-      WHERE stage <> 'ghosted'
-      ORDER BY application_id, occurred_at DESC, id DESC
-    )
-    SELECT a.platform,
-      COUNT(*) AS total,
-      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
-    FROM applications a
-    LEFT JOIN latest l ON l.application_id = a.id
-    WHERE a.platform IS NOT NULL
-    GROUP BY a.platform
-    ORDER BY total DESC, a.platform ASC
-    `)
-
-  // The same count, grouped by job type
-  const repliesByJobType = await database.execute(sql`
-    WITH latest AS (
-      SELECT DISTINCT ON (application_id) application_id, stage
-      FROM stage_events
-      WHERE stage <> 'ghosted'
-      ORDER BY application_id, occurred_at DESC, id DESC
-    )
-    SELECT a.job_type,
-      COUNT(*) AS total,
-      COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
-    FROM applications a
-    LEFT JOIN latest l ON l.application_id = a.id
-    WHERE a.job_type IS NOT NULL
-    GROUP BY a.job_type
-    ORDER BY total DESC, a.job_type ASC
-  `)
-
   const degrees = await database.execute(sql`
     SELECT degree, COUNT(*) AS count
     FROM applications
@@ -221,8 +183,6 @@ router.get("/", async(_req, res) => {
     currentStanding: currentStanding.rows, 
     topSkills: topSkills.rows, 
     stalledApplications: stalledApplications.rows,
-    repliesByPlatform: repliesByPlatform.rows,
-    repliesByJobType: repliesByJobType.rows,
     degrees: degrees.rows,
     yearsAsked: yearsAsked.rows,
     unreadPostings,
