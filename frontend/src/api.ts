@@ -9,6 +9,46 @@ export const PLATFORMS = [
 
 export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"]
 
+export type Period = "month" | "quarter" | "all";
+
+export type ResponsesData = {
+  repliesByPlatform: {platform: string; total: number; responded: number}[];
+  repliesByJobType: {job_type: string; total: number; responded: number}[];
+}
+
+export type WeekFacts = {
+  filed: {company: string; role: string; platform: string | null}[];
+  stageChanges: {company: string; role: string; stage: string; date: string}[];
+  notes: {company: string; date: string; text: string}[];
+  quietCount: number,
+  totalApplications: number;
+}
+
+export type WeeklySummary = {
+  summary: string | null;
+  writtenAt: string | null;
+  facts: WeekFacts | null;
+  cached: boolean;
+};
+
+export async function getSummary(): Promise<WeeklySummary> {
+  const res = await fetch(`${BASE_URL}/dashboard/summary`);
+  if (!res.ok) {
+    throw new Error("Failed to load the summary");
+  }
+  return res.json();
+}
+
+export async function writeSummary(): Promise<WeeklySummary> {
+  const res = await fetch(`${BASE_URL}/dashboard/summary`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error("Failed to write the summary");
+  }
+  return res.json();
+}
+
 export type Application = {
   id: number;
   company: string;
@@ -19,6 +59,8 @@ export type Application = {
   platform: string | null;
   jobUrl: string | null;
   jobType: string | null;
+  degree: string | null;
+  minYears: number | null;
 };
 
 export type TimelineItem = {
@@ -103,6 +145,9 @@ export type DashboardData = {
   currentStanding: { current_stage: string; count: number }[];
   topSkills: { requirement: string; count: number}[];
   stalled: { id: number; company: string; role: string; current_stage: string; days_quiet: number}[];
+  degrees: {degree: string; count: number}[];
+  yearsAsked: {bucket: string; count: number}[];
+  unreadPostings: number;
 }
 
 export async function getDashboard(): Promise<DashboardData> {
@@ -117,6 +162,9 @@ export async function getDashboard(): Promise<DashboardData> {
     currentStanding: data.currentStanding,
     topSkills: data.topSkills,
     stalled: data.stalledApplications,
+    degrees: data.degrees,
+    yearsAsked: data.yearsAsked,
+    unreadPostings: data.unreadPostings,
   };
 }
 
@@ -194,4 +242,22 @@ export async function deleteStageEvent(id: number, eventId: number): Promise<voi
   if (!res.ok) {
     throw new Error("Failed to delete the stage entry")
   }
+}
+
+export async function rereadPosting(id: number): Promise<void> {
+  const res = await fetch(`${BASE_URL}/applications/${id}/reread`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error("Failed to read the posting");
+  }
+}
+
+export async function getResponses(period: Period): Promise<ResponsesData> {
+  const res = await fetch(`${BASE_URL}/dashboard/responses?period=${period}`);
+  if (!res.ok) {
+    throw new Error("Failed to load the response")
+  }
+
+  return res.json();
 }

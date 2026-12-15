@@ -4,7 +4,7 @@ import { applications, jobRequirements, notes, stageEvents } from "../db/schema.
 import { database } from "../db/index.js";
 import { desc, eq, and, asc } from "drizzle-orm";
 import z from "zod";
-import { extractRequirements } from "../services/llmExtract.js";
+import { extractPosting, type ExtractedPosting } from "../services/llmExtract.js";
 
 
 export const router = Router();
@@ -47,16 +47,21 @@ router.post("/", async (req, res) => {
   // v2: this ask the AI to read the JD instead of taking manually typed skills.
   // it's also wrapped in try/catch so a flaky free-tier API failure doesn't stop the application itself from saving. Extraction can be retried later.
   try {
-    const requirements = await extractRequirements(jobDescription);
-    if (requirements.length > 0) {
+    const posting = await extractPosting(jobDescription);
+    if (posting.requirements.length > 0) {
       await database.insert(jobRequirements).values(
-        requirements.map((requirement) => ({
+        posting.requirements.map((requirement) => ({
           applicationId: newApp.id,
           requirement,
           source: "ai",
         }))
       )
     }
+
+    await database
+      .update(applications)
+      .set({degree: posting.degree, minYears: posting.minYears})
+      .where(eq(applications.id, newApp.id))
   } catch (error) {
     console.error("Extraction failed, application still saved:", error)
   }
@@ -394,5 +399,60 @@ router.delete("/:id/stage-events/:eventId", async (req, res) => {
 
   res.json({
     currentStage: latest.stage
+  })
+})
+
+/**
+ * POST /applications/:id/reread
+ * Reads a saved posting again, for applications filed before the degree
+ * and years were extracted. It only fills in skills if there are none.
+ */
+router.post("/:id/reread", async (req, res) => {
+  const id = Number(req.params.id);
+
+  const [existing] = await database
+    .select()
+    .from(applications)
+    .where(eq(applications.id, id));
+
+  if (!existing) {
+    return res.status(404).json({
+      error: "Application not found"
+    })
+  }
+
+  let posting: ExtractedPosting;
+  try {
+    posting = await extractPosting(existing.jobDescription);
+  } catch (error) {
+    console.error("Reading the posting again failed:", error);
+    return res.status(502).json({ 
+      error: "Couldn't read the posting. Try again in a minute." 
+    });
+  }
+
+  await database
+    .update(applications)
+    .set({ degree: posting.degree, minYears: posting.minYears })
+    .where(eq(applications.id, id));
+
+  // Older applications already have skills, so only add them when there are none
+  const oldSkills = await database
+    .select()
+    .from(jobRequirements)
+    .where(eq(jobRequirements.applicationId, id));
+
+  if (oldSkills.length === 0 && posting.requirements.length > 0) {
+    await database.insert(jobRequirements).values(
+      posting.requirements.map((requirement) => ({
+        applicationId: id,
+        requirement,
+        source: "ai",
+      })) 
+    );
+  }
+
+  res.json({
+    degree: posting.degree, minYears: posting.minYears
   })
 })

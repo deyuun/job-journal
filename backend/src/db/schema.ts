@@ -11,6 +11,8 @@ export const applications = pgTable("applications", {
   platform: text("platform"),
   jobUrl: text("job_url"),
   jobType: text("job_type"),
+  degree: text("degree"),
+  minYears: integer("min_years"),
 })
 
 export const jobRequirements = pgTable("job_requirements", {
