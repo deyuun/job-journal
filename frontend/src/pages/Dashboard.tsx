@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { type DashboardData, getDashboard, getResponses, getSummary, Period, ResponsesData, updateStage, WeekFacts, WeeklySummary, writeSummary } from "../api"
 import { stageClass, STAGES } from "../lib/stages";
+import StageStrip from "../components/insights/StageStrip";
 
 
 
@@ -176,19 +177,6 @@ export default function Dashboard(){
 
   if (!data) {
     return <p style={{color: "var(--ink-soft)"}}>Loading...</p>;
-  }
-
-  // The database sends the stages in any order (yours came back alphabetical),
-  // so these loops put them in the same order as the pipeline.
-  // The counts arrive as text from Postgres, so Number() turns them into numbers.
-  const rightNow: { stage: string; count: number}[] = [];
-  for (const stage of STAGES) {
-    const found = data.currentStanding.find((item) => item.current_stage === stage);
-    if (found) {
-      rightNow.push({
-        stage, count: Number(found.count)
-      });
-    }
   }
 
   const everReached: { stage: string; count: number }[] = [];
@@ -387,19 +375,8 @@ export default function Dashboard(){
           )}
         </div>
       </section>
-      <section>
-        <p className="section-label">Right now</p>
-        <div className="stage-strip">
-          {rightNow.map((item) => (
-            <div className="stage-box" key={item.stage}>
-              <div className={`stage-bar ${stageClass(item.stage)}`}/>
-              <div className="stage-number">{item.count}</div>
-              <div className="stage-name">{item.stage}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
+      <StageStrip currentStanding={data.currentStanding} />
+      
       <section style={{marginTop: 36}}>
         <p className="section-label">Where applications have been</p>
         {everReached.map((item) => (
