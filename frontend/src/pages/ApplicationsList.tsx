@@ -17,6 +17,7 @@ import {
   rereadPosting,
 
 } from '../api';
+import { STAGES, stageClass } from '../lib/stages';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -69,17 +70,6 @@ type DetailsDraft = {
   jobUrl: string;
   jobType: string;
 }
-
-const STAGES = [
-  'applied',
-  'screen',
-  'assessment',
-  'interview',
-  'final',
-  'offer',
-  'rejected',
-  'ghosted',
-];
 
 type MonthGroup = {
   key: string; // "2026-10", used to match and open/close groups

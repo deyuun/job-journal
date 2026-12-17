@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { type DashboardData, getDashboard, getResponses, getSummary, Period, ResponsesData, updateStage, WeekFacts, WeeklySummary, writeSummary } from "../api"
+import { stageClass, STAGES } from "../lib/stages";
 
-const STAGES = ["applied", "screen", "assessment", "interview", "final", "offer", "rejected", "ghosted"]
+
 
 const DEGREE_ROWS = [
   {key: "required", label: "required"},
@@ -67,16 +68,6 @@ function squareRow(item: ReplyItem, unit: number) {
   )
 }
 
-// This has the same colors from open cases
-function stageClass(stage: string) {
-  if (["interview", "final", "offer"].includes(stage)) {
-    return "moving";
-  }
-  if (["rejected", "ghosted"].includes(stage)) {
-    return "stalled";
-  }
-  return "waiting";
-}
 export default function Dashboard(){
   const [data, setData] = useState<DashboardData | null>(null);
 
