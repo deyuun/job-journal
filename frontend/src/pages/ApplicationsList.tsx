@@ -18,6 +18,7 @@ import {
 
 } from '../api';
 import { STAGES, stageClass } from '../lib/stages';
+import { monthKey, shortDate, timelineDate, toDateInputValue } from '../lib/dates';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -27,14 +28,6 @@ const linkButtonStyle: React.CSSProperties = {
   fontSize: 12,
   fontFamily: 'IBM Plex Mono, monospace',
   marginRight: 8,
-}
-
-function timelineDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-Us', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  })
 }
 
 const PLATFORM_COLORS: Record<string, string> = {
@@ -88,12 +81,6 @@ function tabClass(stage: string) {
   return 'waiting';
 }
 
-// "2026-10" for a date, using your local calendar (not UTC)
-function monthKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${date.getFullYear()}-${month}`;
-}
-
 // The API sends applications request first, so the months are created
 // newest first too and nothing needs sorting here
 function groupByMonth(apps: Application[]): MonthGroup[] {
@@ -142,21 +129,6 @@ function countLabel(count: number): string {
   }
 
   return `${count} applications`;
-}
-
-// (e.g "Sep 14" for the row)
-function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function toDateInputValue(iso: string): string {
-  const date = new Date(iso);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 export default function ApplicationsList() {
