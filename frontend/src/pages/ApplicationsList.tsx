@@ -3,8 +3,6 @@ import {
   type Application,
   deleteApplication,
   getApplications,
-  JOB_TYPES,
-  PLATFORMS,
   updateDate,
   updateStage,
   updateDetails,
@@ -19,6 +17,7 @@ import {
 } from '../api';
 import { STAGES, stageClass } from '../lib/stages';
 import { monthKey, shortDate, timelineDate, toDateInputValue } from '../lib/dates';
+import { JOB_TYPES, platformColor, PLATFORMS } from '../lib/platform';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -28,33 +27,6 @@ const linkButtonStyle: React.CSSProperties = {
   fontSize: 12,
   fontFamily: 'IBM Plex Mono, monospace',
   marginRight: 8,
-}
-
-const PLATFORM_COLORS: Record<string, string> = {
-  LinkedIn: "#0A66C2",
-  Facebook: "#1877F2",
-  Upwork: "#14A800",
-  Indeed: "#2164F3",
-  Kalibrr: "#2D6CDF",
-  Jobstreet: "#0D3880",
-  Naukrigulf: "#509e6e",   
-  FreeUp: "var(--ink-soft)",      // TODO: add brand hex
-  Gigcx: "var(--ink-soft)",       // TODO: add brand hex
-  Galasya: "var(--ink-soft)",     // TODO: add brand hex
-  BossJob: "var(--ink-soft)",     // TODO: add brand hex
-  OnlineJobs: "var(--ink-soft)",  // TODO: add brand hex
-  JobsLin: "var(--ink-soft)",     // TODO: add brand hex
-  Uplilft: "var(--ink-soft)",     // TODO: add brand hex
-  Others: "var(--ink-soft)",
-}
-
-function platformColor(platform: string): string {
-  const color = PLATFORM_COLORS[platform];
-
-  if (color) {
-    return color
-  }
-  return "var(--ink-soft)";
 }
 
 type DetailsDraft = {

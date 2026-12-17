@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createApplication, JOB_TYPES, PLATFORMS } from "../api";
+import { createApplication } from "../api";
+import { JOB_TYPES, PLATFORMS } from "../lib/platform";
 
 export default function AddApplication() {
   const [company, setCompany] = useState("");

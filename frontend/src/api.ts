@@ -1,14 +1,5 @@
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
-// Keep in sync with PLATFORMS in the backend validator
-export const PLATFORMS = [
-  "LinkedIn", "Upwork", "Facebook", "Indeed", "FreeUp", "Kalibrr", "Gigcx",
-  "Galasya", "Jobstreet", "BossJob", "OnlineJobs", "Naukrigulf", "JobsLin",
-  "Uplilft", "Others",
-];
-
-export const JOB_TYPES = ["Onsite", "Hybrid", "Remote"]
-
 export type Period = "month" | "quarter" | "all";
 
 export type ResponsesData = {
