@@ -4,16 +4,7 @@ import { stageClass, STAGES } from "../lib/stages";
 import StageStrip from "../components/insights/StageStrip";
 import Funnel from "../components/insights/Funnel";
 import TopSkills from "../components/insights/TopSkills";
-
-
-
-const DEGREE_ROWS = [
-  {key: "required", label: "required"},
-  {key: "preferred", label: "preferred"},
-  {key: "none", label: "not mentioned"},
-];
-
-const YEAR_ROWS = ["0-1 years", "2 years", "3+ years", "not stated"];
+import RequirementStamps from "../components/insights/RequirementStamps";
 
 type ReplyItem = {name: string; total: number; responded: number};
 
@@ -229,34 +220,6 @@ export default function Dashboard(){
   if (platformReplies.length > 0 || jobTypeReplies.length > 0 || period !== "all") {
     showResponses = true;
   }
-  
-  // Postings the AI has read, split by what they say about a degree
-  let readTotal = 0;
-  const degreeRows: {label: string; count: number}[] = [];
-  for (const row of DEGREE_ROWS) {
-    const found = data.degrees.find((item) => item.degree === row.key);
-    let count = 0;
-    if (found) {
-      count = Number(found.count);
-    }
-    degreeRows.push({ label: row.label, count });
-    readTotal = readTotal + count;
-  }
-
-  const yearRows: {label: string; count: number}[] = [];
-  for (const label of YEAR_ROWS) {
-    const found = data.yearsAsked.find((item) => item.bucket === label);
-    let count = 0;
-    if (found) {
-      count = Number(found.count);
-    }
-    yearRows.push({ label, count });
-  }
-
-  let unreadText = "";
-  if (Number(data.unreadPostings) > 0) {
-    unreadText = ` ${data.unreadPostings} older applications haven't been read yet`
-  }
 
   let quietSymbol = "+";
   if (quietOpen) {
@@ -417,46 +380,7 @@ export default function Dashboard(){
           )}
         </section>
       )}
-      {readTotal > 0 && (
-        <section style={{marginTop: 36}}>
-          <p className="section-label">Requirements at a glance</p>
-          <p className="insight-note">
-            {readTotal} postings read by the AI. Check one against its posting before you trust it.{unreadText}
-          </p>
-
-          <p className="sub-label">Degree</p>
-          <div className="stamp-row">
-            {degreeRows.map((item) => {
-              let stampClass = "stamp-box";
-              if (item.count === 0) {
-                stampClass = "stamp-box empty";
-              }
-              return (
-                <div className={stampClass} key={item.label}>
-                  <div className="stamp-number">{item.count}</div>
-                  <div className="stamp-label">{item.label}</div>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="sub-label">Years of experience asked</p>
-          <div className="stamp-row">
-            {yearRows.map((item) => {
-              let stampClass = "stamp-box";
-              if (item.count === 0) {
-                stampClass = "stamp-box empty";
-              }
-              return (
-                <div className={stampClass} key={item.label}>
-                  <div className="stamp-number">{item.count}</div>
-                  <div className="stamp-label">{item.label}</div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <RequirementStamps degrees={data.degrees} yearsAsked={data.yearsAsked} unreadPostings={data.unreadPostings}/>
       <TopSkills topSkills={data.topSkills} />
       {data.stalled.length > 0 && (
         <section style={{marginTop: 36}}>
