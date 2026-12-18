@@ -3,6 +3,7 @@ import { type DashboardData, getDashboard, getResponses, getSummary, Period, Res
 import { stageClass, STAGES } from "../lib/stages";
 import StageStrip from "../components/insights/StageStrip";
 import Funnel from "../components/insights/Funnel";
+import TopSkills from "../components/insights/TopSkills";
 
 
 
@@ -178,13 +179,6 @@ export default function Dashboard(){
 
   if (!data) {
     return <p style={{color: "var(--ink-soft)"}}>Loading...</p>;
-  }
-
-  let maxSkillCount = 1;
-  for (const skill of data.topSkills) {
-    if (Number(skill.count) > maxSkillCount) {
-      maxSkillCount = Number(skill.count);
-    }
   }
 
   const platformReplies: ReplyItem[] = [];
@@ -463,22 +457,7 @@ export default function Dashboard(){
           </div>
         </section>
       )}
-      <section style={{marginTop: 36}}>
-        <p className="section-label">What keeps getting asked for</p>
-        {data.topSkills.map((skill) => (
-          <div className="skill-line" key={skill.requirement}>
-            <div className="skill-head">
-              <span>{skill.requirement}</span>
-              <span className="count">{skill.count}</span>
-            </div>
-
-            <div className="skill-track">
-              <div className="skill-fill" style={{ width: `${(Number(skill.count) / maxSkillCount) * 100}%` }} />
-            </div>
-          </div>
-        ))}
-      </section>
-      
+      <TopSkills topSkills={data.topSkills} />
       {data.stalled.length > 0 && (
         <section style={{marginTop: 36}}>
           <div className="quiet-head" onClick={toggleQuiet}>
