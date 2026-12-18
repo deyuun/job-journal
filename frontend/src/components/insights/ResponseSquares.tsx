@@ -1,0 +1,196 @@
+import { useEffect, useState } from "react";
+import { getResponses, Period, ResponsesData } from "../../api";
+
+type ReplyItem = {name: string; total: number; responded: number};
+
+// The most squares in one row. Past this, one square stands for several applications
+const MAX_SQUARES = 20;
+
+const PERIODS: {key: Period; label: string}[] = [
+  {key: "month", label: "last 30 days"},
+  {key: "quarter", label: "last 3 months"},
+  {key: "all", label: "all time"},
+]
+
+// One entry per square: true = filled (responded), false = empty.
+// unit is how many applications one square stands for.
+function buildSquares(responded: number, total: number, unit: number): boolean[] {
+  const squareCount = Math.ceil(total / unit);
+
+  let filledCount = Math.round(responded / unit);
+  // Any group that has a response shows atleast one filled square
+  if (responded > 0 && filledCount === 0) {
+    filledCount = 1;
+  }
+  if (filledCount > squareCount) {
+    filledCount = squareCount;
+  }
+  
+  const squares: boolean[] = [];
+  for (let i = 0; i < squareCount; i++) {
+    if (i < filledCount) {
+      squares.push(true);
+    } else {
+      squares.push(false);
+    }
+  }
+  return squares;
+}
+
+// One row: the name. a square per application, and the count in words
+function squareRow(item: ReplyItem, unit: number) {
+  const squares = buildSquares(item.responded, item.total, unit);
+
+  return (
+    <div className="square-row" key={item.name}>
+      <span className="square-name">{item.name}</span>
+      <div className="squares" role="img" aria-label={`${item.name}: ${item.responded} responded out of ${item.total} sent`}>
+        {squares.map((isFilled, index) => {
+          let squareClass = "square";
+          if (isFilled) {
+            squareClass = "square filled";
+          }
+          return <span className={squareClass} key={index} />;
+        })}
+      </div>
+      <span className="square-count">{item.responded} responded, {item.total} sent</span>
+    </div>
+  )
+}
+
+export default function ResponseSquares() {
+  // Which period the Employer responses section covers, and its number
+  const [period, setPeriod] = useState<Period>("all");
+  const [responses, setResponses] = useState<ResponsesData | null>(null);  
+
+    // Loads again every time the period changes. "cancelled" stops a slow
+  // answer for an old period from replacing a newer one.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadResponses() {
+      try {
+        const result = await getResponses(period);
+        if (!cancelled) {
+          setResponses(result);
+        }
+      } catch {
+        // The section stays as it was.
+      }
+    }
+
+    loadResponses();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [period]);
+
+  const platformReplies: ReplyItem[] = [];
+  const jobTypeReplies: ReplyItem[] = [];
+
+  if (responses !== null) {
+    for (const item of responses.repliesByPlatform) {
+      platformReplies.push({
+        name: item.platform,
+        total: Number(item.total),
+        responded: Number(item.responded),
+      })
+    }
+  
+    for (const item of responses.repliesByJobType) {
+      jobTypeReplies.push({
+        name: item.job_type,
+        total: Number(item.total),
+        responded: Number(item.responded),
+      })
+    }
+  }
+
+  // How many applications one square for. It stays 1 until the biggest group has more than MAX_SQUARES applications
+  let biggestGroup = 0;
+  for (const item of platformReplies) {
+    if (item.total > biggestGroup) {
+      biggestGroup = item.total;
+    }
+  }
+  for (const item of jobTypeReplies) {
+    if (item.total > biggestGroup) {
+      biggestGroup = item.total;
+    }
+  }
+  
+  let squareUnit = 1;
+  if (biggestGroup > MAX_SQUARES) {
+    squareUnit = Math.ceil(biggestGroup / MAX_SQUARES);
+  }
+  
+  let scaleText = "";
+  if (squareUnit > 1) {
+    scaleText = `one square is ${squareUnit} applications`
+  }
+  
+  let showResponses = false;
+  if (platformReplies.length > 0 || jobTypeReplies.length > 0 || period !== "all") {
+    showResponses = true;
+  }
+
+  if (!showResponses) {
+    return null;
+  }
+
+  return (
+    <section style={{marginTop: 36}}>
+      <p className="section-label">Employer responses</p>
+
+      <div className="period-picker">
+        {PERIODS.map((option) => {
+          let optionClass = "period-option";
+          if (option.key === period) {
+            optionClass = "period-option active";
+          }
+          return (
+            <button
+              className={optionClass}
+              key={option.key}
+              aria-pressed={option.key === period}
+              onClick={() => setPeriod(option.key)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="insight-note">
+        Applications filed during this period only. 
+        Responded means the application moved beyond applied. Ghosted applications still count if they received a response first. 
+        Applications without a platform or job type are excluded.
+      </p>
+      <p className="square-legend">
+        <span className="square filled" /> <span>responded</span>
+        <span className="square" /> <span>no response yet</span>
+          {scaleText !== "" && <span>{scaleText}</span>}
+      </p>
+
+      {platformReplies.length === 0 && jobTypeReplies.length === 0 && (
+        <p className="summary-empty">
+          No applications with a platform or job type were filed in this period.
+        </p>
+      )}
+
+      {platformReplies.length > 0 && (
+        <div>
+          <p className="sub-label">By platform</p>
+            {platformReplies.map((item) => squareRow(item, squareUnit))}
+        </div>
+      )}
+
+      {jobTypeReplies.length > 0 && (
+        <div>
+          <p className="sub-label">By job type</p>
+            {jobTypeReplies.map((item) => squareRow(item, squareUnit))}
+        </div>
+      )}
+    </section>
+  )
+}
