@@ -34,7 +34,7 @@ function stampRow(rows: { label: string; count: number }[]) {
 }
 
 export default function RequirementStamps({degrees, yearsAsked, unreadPostings}: Props) {
-    // Postings the AI has read, split by what they say about a degree
+  // Postings the AI has read, split by what they say about a degree
   let readTotal = 0;
   const degreeRows: {label: string; count: number}[] = [];
   for (const row of DEGREE_ROWS) {
