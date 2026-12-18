@@ -21,7 +21,7 @@ const PLATFORM_COLORS: Record<string, string> = {
   BossJob: "var(--ink-soft)",     // TODO: add brand hex
   OnlineJobs: "var(--ink-soft)",  // TODO: add brand hex
   JobsLin: "var(--ink-soft)",     // TODO: add brand hex
-  Uplilft: "var(--ink-soft)",     // TODO: add brand hex
+  Uplift: "#4338ca", 
   Others: "var(--ink-soft)",
 }
 
