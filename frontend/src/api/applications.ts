@@ -99,6 +99,7 @@ export async function updateDetails(id: number, platform: string, jobUrl: string
   }
 }
 
+// Reads a saved posting again, to fill in the degree and years
 export async function rereadPosting(id: number): Promise<void> {
   const res = await fetch(`${BASE_URL}/applications/${id}/reread`, {
     method: "POST",

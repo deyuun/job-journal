@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { type DashboardData, getDashboard, getResponses, getSummary, Period, ResponsesData, updateStage, WeekFacts, WeeklySummary, writeSummary } from "../api"
 import { stageClass, STAGES } from "../lib/stages";
 import StageStrip from "../components/insights/StageStrip";
+import Funnel from "../components/insights/Funnel";
 
 
 
@@ -177,16 +178,6 @@ export default function Dashboard(){
 
   if (!data) {
     return <p style={{color: "var(--ink-soft)"}}>Loading...</p>;
-  }
-
-  const everReached: { stage: string; count: number }[] = [];
-  for (const stage of STAGES) {
-    const found = data.funnel.find((item) => item.stage === stage);
-    if (found) {
-      everReached.push({
-        stage, count: Number(found.count)
-      })
-    }
   }
 
   let maxSkillCount = 1;
@@ -376,16 +367,7 @@ export default function Dashboard(){
         </div>
       </section>
       <StageStrip currentStanding={data.currentStanding} />
-      
-      <section style={{marginTop: 36}}>
-        <p className="section-label">Where applications have been</p>
-        {everReached.map((item) => (
-          <div className="tally-line" key={item.stage}>
-            <span>{item.stage}</span>
-            <span>{item.count}</span>
-          </div>
-        ))}
-      </section>
+      <Funnel funnel={data.funnel} />
       {showResponses && (
         <section style={{marginTop: 36}}>
           <p className="section-label">Employer responses</p>
