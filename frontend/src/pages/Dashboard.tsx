@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { type DashboardData, getDashboard, getResponses, getSummary, Period, ResponsesData, updateStage, WeekFacts, WeeklySummary, writeSummary } from "../api"
-import { stageClass, STAGES } from "../lib/stages";
 import StageStrip from "../components/insights/StageStrip";
 import Funnel from "../components/insights/Funnel";
 import TopSkills from "../components/insights/TopSkills";
@@ -13,9 +12,9 @@ export default function Dashboard(){
   const [data, setData] = useState<DashboardData | null>(null);
 
   async function load() {
-      const result = await getDashboard();
-      setData(result);
-    }
+    const result = await getDashboard();
+    setData(result);
+  }
   
   useEffect(() => {
     load();
@@ -31,14 +30,13 @@ export default function Dashboard(){
       <StageStrip currentStanding={data.currentStanding} />
       <Funnel funnel={data.funnel} />
       <ResponseSquares />
-      <RequirementStamps degrees={data.degrees} yearsAsked={data.yearsAsked} unreadPostings={data.unreadPostings}/>
+      <RequirementStamps 
+        degrees={data.degrees} 
+        yearsAsked={data.yearsAsked} 
+        unreadPostings={data.unreadPostings}
+      />
       <TopSkills topSkills={data.topSkills} />
       <QuietList stalled={data.stalled} onChanged={load}/>
-      
     </div>
   )
 }
-// feat(frontend): restyle standing page with strip, add stalled list count days
-// - right now a strip of big numbers. Stages are shown in pipeline order, and counts are turned into numbers
-// - the stalled list now says how many it has been since each application's last change, longest quiet first
-// - put the page on a lightly veiled sheet
