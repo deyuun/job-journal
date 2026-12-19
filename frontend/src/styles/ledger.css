@@ -413,6 +413,22 @@ Everything sits inside this centered column. */
   font-family: 'IBM Plex Mono', monospace;
 }
 
+/* A small pine text button, like "save" or "edit". Add danger for a rust one, like "del" */
+.link-button {
+  background: transparent;
+  border: none;
+  color: var(--pine);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  margin-right: 8px;
+}
+
+.link-button.danger {
+  color: var(--rust);
+  margin-right: 0;
+}
+
 /*=== DASHBOARD ===*/
 .tally-line {
   display: flex;
