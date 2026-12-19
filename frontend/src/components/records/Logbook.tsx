@@ -1,57 +1,29 @@
-import { useEffect, useState } from "react";
-import { addNote, deleteNote, deleteStageEvent, getTimeline, TimelineItem, updateNote } from "../../api";
-import { timelineDate } from "../../lib/dates";
-import { stageClass } from "../../lib/stages";
+import { useState } from "react"
+import { timelineDate } from "../../lib/dates"
+import { stageClass } from "../../lib/stages"
+import { useJournal } from "../../hooks/useJournal"
 
 type Props = {
   applicationId: number;
   currentStage: string;
   // Called after a stage entry is deleted, because the application's stage can change
   onChanged: () => void;
-}
+};
 
-export default function Logbook({applicationId, currentStage, onChanged}: Props) {
-  // The entries of this application. null means they haven't loaded yet
-  const [items, setItems] = useState<TimelineItem[] | null>(null);
+export default function Logbook({ applicationId, currentStage, onChanged }: Props) {
+  const { items, error, add, edit, removeNote, removeStage } = useJournal(applicationId, currentStage);
 
   // The text in the "write a note" box
-  const [noteDraft, setNoteDraft] = useState('');
+  const [noteDraft, setNoteDraft] = useState("");
+
   // The note being edited: its id and the text so far. null means none
-  const [editingNote, setEditingNote] = useState<{id: number; text: string} | null>(null);
-
-  const [noteError, setNoteError] = useState('');
-
-  async function loadTimeline() {
-    try {
-      const result = await getTimeline(applicationId);
-      setItems(result);
-    } catch {
-      setItems([]);
-      setNoteError("Couldn't load the journal");
-    }
-  }
-
-  useEffect(() => {
-    loadTimeline();
-  }, [applicationId, currentStage]);
+  const [editingNote, setEditingNote] = useState<{ id: number; text: string } | null>(null);
 
   async function handleAddNote() {
-    const text = noteDraft.trim();
-
-    if (text === "") {
-      return;
+    const saved = await add(noteDraft);
+    if (saved) {
+      setNoteDraft("");
     }
-
-    try {
-      await addNote(applicationId, text);
-    } catch {
-      setNoteError("Couldn't save the note");
-      return;
-    }
-
-    setNoteDraft("");
-    setNoteError("");
-    loadTimeline();
   }
 
   async function handleSaveNoteEdit() {
@@ -59,64 +31,38 @@ export default function Logbook({applicationId, currentStage, onChanged}: Props)
       return;
     }
 
-    const text = editingNote.text.trim();
-    if (text === "") {
-      setNoteError("A note can't be empty. Delete it instead");
-      return;
+    const saved = await edit(editingNote.id, editingNote.text);
+    if (saved) {
+      setEditingNote(null);
     }
-
-    try {
-      await updateNote(applicationId, editingNote.id, text);
-    } catch {
-      setNoteError("Couldn't save the change");
-      return;
-    }
-
-    setEditingNote(null);
-    setNoteError("");
-    loadTimeline();
   }
 
   async function handleDeleteNote(noteId: number) {
-    const confirmed = window.confirm("Delete this note? This can't be undone")
-  
+    const confirmed = window.confirm("Delete this note? This can't be undone");
+
     if (!confirmed) {
-      return
+      return;
     }
-  
-    try {
-      await deleteNote(applicationId, noteId);
-    } catch {
-      setNoteError("Couldn't delete the note")
-      return
-    }
-  
-    if (editingNote !== null && editingNote.id === noteId) {
+
+    const deleted = await removeNote(noteId);
+    if (deleted && editingNote !== null && editingNote.id === noteId) {
       setEditingNote(null);
     }
-  
-    loadTimeline();
   }
 
   async function handleDeleteStageEvent(eventId: number) {
     const confirmed = window.confirm(
-        "Remove this stage change? If it's the latest one, the application goes back to the stage before it."
-    )
-  
+      "Remove this stage change? If it's the latest one, the application goes back to the stage before it."
+    );
+
     if (!confirmed) {
       return;
     }
-  
-    try {
-      await deleteStageEvent(applicationId, eventId);
-    } catch {
-      setNoteError("Couldn't remove the stage entry");
-      return
+
+    const removed = await removeStage(eventId);
+    if (removed) {
+      onChanged();
     }
-  
-    setNoteError('');
-    loadTimeline();
-    onChanged();
   }
 
   // The first stage entry is where the application started, so it gets no del
@@ -242,8 +188,8 @@ export default function Logbook({applicationId, currentStage, onChanged}: Props)
         </button>
       </div>
 
-      {noteError !== "" && (
-        <p style={{ color: "var(--rust)", fontSize: 12, margin: "6px 0 0" }}>{noteError}</p>
+      {error !== "" && (
+        <p style={{ color: "var(--rust)", fontSize: 12, margin: "6px 0 0" }}>{error}</p>
       )}
     </div>
   );
