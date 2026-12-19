@@ -1,7 +1,7 @@
 import { Application } from "../api";
 import { monthKey } from "./dates";
 
-type MonthGroupData = {
+export type MonthGroupData = {
   key: string; // "2026-10", used to match and open/close groups
   label: string; // "October 2026", what shows on screen
   apps: Application[];
