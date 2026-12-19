@@ -9,11 +9,12 @@ import {
   rereadPosting,
 
 } from '../api';
-import { STAGES, stageClass } from '../lib/stages';
-import { monthKey, shortDate, toDateInputValue } from '../lib/dates';
-import { JOB_TYPES, platformColor, PLATFORMS } from '../lib/platform';
+import { STAGES } from '../lib/stages';
+import { monthKey, shortDate } from '../lib/dates';
+import { platformColor } from '../lib/platform';
 import { groupByMonth } from '../lib/month';
 import Logbook from '../components/records/Logbook';
+import DetailsRow from '../components/records/DetailsRow';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -23,13 +24,6 @@ const linkButtonStyle: React.CSSProperties = {
   fontSize: 12,
   fontFamily: 'IBM Plex Mono, monospace',
   marginRight: 8,
-}
-
-type DetailsDraft = {
-  id: number;
-  platform: string;
-  jobUrl: string;
-  jobType: string;
 }
 
 function tabClass(stage: string) {
@@ -78,11 +72,6 @@ export default function ApplicationsList() {
   const [openMonths, setOpenMonths] = useState<string[]>([
     monthKey(new Date()),
   ]);
-
-  // The platform and link being edited in the open row. null means no edit in progress.
-  const [detailsDraft, setDetailsDraft] = useState<DetailsDraft | null>(null);
-  const [detailsError, setDetailsError] = useState("");
-
 
   const [readingId, setReadingId] = useState<number | null>(null);
   const [readError, setReadError] = useState('');
@@ -149,33 +138,8 @@ export default function ApplicationsList() {
     load();
   }
 
-  async function handleDetailsSave(id: number) {
-    if (detailsDraft === null || detailsDraft.id !== id) {
-      return;
-    }
-
-    const link = detailsDraft.jobUrl.trim();
-    if (link !== "" && !link.startsWith("http://") && !link.startsWith("https://")) {
-      setDetailsError("The link needs to start with http:// or https://");
-      return;
-    }
-
-    try {
-      await updateDetails(id, detailsDraft.platform, link, detailsDraft.jobType);
-    } catch {
-      setDetailsError("Couldn't save the details.")
-      return
-    }
-
-    setDetailsDraft(null);
-    setDetailsError("");
-    load();
-  }
-
   function toggleExpanded(id: number) {
     // Switching rows, or closing one, drops any unsaved platform/link edit
-    setDetailsDraft(null);
-    setDetailsError('');
     setReadError('');
 
     if (expandedId === id) {
@@ -234,42 +198,6 @@ export default function ApplicationsList() {
                   let toggleSymbol = '+';
                   if (isExpanded) {
                     toggleSymbol = '-';
-                  }
-
-                  // What the platform and link inputs show: the draft while you're editing,
-                  // otherwise what's saved
-                  let platformValue = "";
-                  if (app.platform) {
-                    platformValue = app.platform;
-                  }
-
-                  let linkValue = "";
-                  if (app.jobUrl) {
-                    linkValue = app.jobUrl;
-                  }
-
-                  let jobTypeValue = "";
-                  if (app.jobType) {
-                    jobTypeValue = app.jobType;
-                  }
-
-                  let isEditingDetails = false;
-                  if (detailsDraft !== null && detailsDraft.id === app.id) {
-                    platformValue = detailsDraft.platform;
-                    linkValue = detailsDraft.jobUrl;
-                    jobTypeValue = detailsDraft.jobType;
-                    isEditingDetails = true;
-                  }
-                  
-                  // Save only appears when there's an edit and a platform is picked
-                  let canSaveDetails = false;
-                  if (isEditingDetails && platformValue !== "") {
-                    canSaveDetails = true;
-                  }
-
-                  let openHref = "";
-                  if (app.jobUrl && (app.jobUrl.startsWith("http://") || app.jobUrl.startsWith("https://"))) {
-                    openHref = app.jobUrl
                   }
 
                   // What the AI read from the posting, in words
@@ -396,72 +324,7 @@ export default function ApplicationsList() {
                             lineHeight: 1.6,
                           }}
                         >
-                          <div className='detail-row'>
-                            <label>
-                              Applied on{' '}
-                              <input
-                                className='date-input'
-                                type='date'
-                                value={toDateInputValue(app.dateApplied)}
-                                onChange={(e) => handleDateChange(app.id, e.target.value)}                           
-                              />
-                            </label>
-
-                            <label>
-                              Platform{' '}
-                              <select
-                                className='detail-input'
-                                value={platformValue}
-                                onChange={(e) => setDetailsDraft({id: app.id, platform: e.target.value, jobUrl: linkValue, jobType: jobTypeValue})}
-                              >
-                                <option value=''>Select platform</option>
-                                {PLATFORMS.map((name) => (
-                                  <option key={name} value={name}>{name}</option>
-                                ))}
-                              </select>
-                            </label>
-
-                            <label>
-                              Job type{' '}
-                              <select
-                                className='detail-input'
-                                value={jobTypeValue}
-                                onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: linkValue, jobType: e.target.value})}
-                              >
-                                <option value=''>Not specified</option>
-                                {JOB_TYPES.map((name) => (
-                                  <option key={name}value={name}>{name}</option>
-                                ))}
-                              </select>
-                            </label>
-
-                            <div className='link-field'>
-                              <label>
-                                Link{' '}
-                                <input
-                                  className='detail-input'
-                                  placeholder='https://...'
-                                  value={linkValue}
-                                  onChange={(e) => setDetailsDraft({ id: app.id, platform: platformValue, jobUrl: e.target.value, jobType: jobTypeValue })}
-                                />
-                              </label>
-
-                              {canSaveDetails && (
-                                <button onClick={() => handleDetailsSave(app.id)} style={linkButtonStyle}>
-                                  save
-                                </button>
-                              )}
-
-                              {openHref !== '' && (
-                                <a href={openHref} target='_blank' rel='noopener noreferrer'>
-                                  open
-                                </a>
-                              )}
-                            </div>
-                          </div>
-                          {detailsError !== "" && (
-                            <p style={{ color: "var(--rust)", fontSize: 12, margin: "0 0 12px" }}>{detailsError}</p>
-                          )}
+                          <DetailsRow app={app} onDateChange={(value) => handleDateChange(app.id, value)} onChanged={load}/>
 
                           <div className='detail-row'>
                             <span>Read from the job post: {readSummary}</span>
