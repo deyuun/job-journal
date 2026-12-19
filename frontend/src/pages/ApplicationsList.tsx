@@ -6,19 +6,14 @@ import {
   updateDate,
   updateStage,
   updateDetails,
-  TimelineItem,
-  getTimeline,
-  addNote,
-  updateNote,
-  deleteNote,
-  deleteStageEvent,
   rereadPosting,
 
 } from '../api';
 import { STAGES, stageClass } from '../lib/stages';
-import { monthKey, shortDate, timelineDate, toDateInputValue } from '../lib/dates';
+import { monthKey, shortDate, toDateInputValue } from '../lib/dates';
 import { JOB_TYPES, platformColor, PLATFORMS } from '../lib/platform';
 import { groupByMonth } from '../lib/month';
+import Logbook from '../components/records/Logbook';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -88,17 +83,6 @@ export default function ApplicationsList() {
   const [detailsDraft, setDetailsDraft] = useState<DetailsDraft | null>(null);
   const [detailsError, setDetailsError] = useState("");
 
-  // The journal of the open row. appId says which row it belongs to, so a slow
-  // load for one row can't show up under another.
-  const [timeline, setTimeline] = useState<{ appId: number; items: TimelineItem[] } | null>(null);
-
-  // The text in the "write a note" box
-  const [noteDraft, setNoteDraft] = useState('');
-
-  // The note being edited: its id and the text so far. null means none
-  const [editingNote, setEditingNote] = useState<{id: number; text: string} | null>(null);
-
-  const [noteError, setNoteError] = useState('');
 
   const [readingId, setReadingId] = useState<number | null>(null);
   const [readError, setReadError] = useState('');
@@ -113,43 +97,8 @@ export default function ApplicationsList() {
     load();
   }, []);
 
-  async function loadTimeline(id: number) {
-    try {
-      const items = await getTimeline(id);
-      setTimeline({
-        appId: id,
-        items
-      })
-    } catch {
-      setTimeline({ appId: id, items: []})
-      setNoteError("Couldn't load the journal");
-    }
-  }
-
-  async function handleAddNote(id: number) {
-    const text = noteDraft.trim();
-
-    if (text === '') {
-      return;
-    }
-
-    try {
-      await addNote(id, text);
-    } catch {
-      setNoteError("Couldn't save the note");
-      return
-    }
-
-    setNoteDraft('');
-    setNoteError('');
-    loadTimeline(id);
-  }
-
   async function handleStageChange(id: number, stage: string) {
     await updateStage(id, stage);
-    if (expandedId === id) {
-      loadTimeline(id);
-    }
     load();
   }
 
@@ -184,27 +133,6 @@ export default function ApplicationsList() {
     load();
   }
 
-  async function handleDeleteNote(id: number, noteId: number) {
-    const confirmed = window.confirm("Delete this note? This can't be undone")
-
-    if (!confirmed) {
-      return
-    }
-
-    try {
-      await deleteNote(id, noteId);
-    } catch {
-      setNoteError("Couldn't delete the note")
-      return
-    }
-
-    if (editingNote !== null && editingNote.id === noteId) {
-      setEditingNote(null);
-    }
-
-    loadTimeline(id);
-  }
-
   async function handleReadPosting(id: number) {
     setReadingId(id);
     setReadError('');
@@ -218,27 +146,6 @@ export default function ApplicationsList() {
     }
 
     setReadingId(null);
-    load();
-  }
-
-  async function handleDeleteStageEvent(id: number, eventId: number) {
-    const confirmed = window.confirm(
-      "Remove this stage change? If it's the latest one, the application goes back to the stage before it."
-    )
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      await deleteStageEvent(id, eventId);
-    } catch {
-      setNoteError("Couldn't remove the stage entry");
-      return
-    }
-
-    setNoteError('');
-    loadTimeline(id);
     load();
   }
 
@@ -265,44 +172,16 @@ export default function ApplicationsList() {
     load();
   }
 
-  async function handleSaveNoteToEdit(id: number) {
-    if (editingNote === null) {
-      return
-    }
-
-    const text = editingNote.text.trim();
-    if (text === '') {
-      setNoteError("A note can't be empty. Delete it instead");
-      return
-    }
-
-    try {
-      await updateNote(id, editingNote.id, text);
-    } catch {
-      setNoteError("Couldn't save the change");
-      return
-    }
-
-    setEditingNote(null);
-    setNoteError('');
-    loadTimeline(id)
-  }
-
   function toggleExpanded(id: number) {
     // Switching rows, or closing one, drops any unsaved platform/link edit
     setDetailsDraft(null);
     setDetailsError('');
-    setNoteDraft('');
-    setNoteError('');
-    setEditingNote(null);
-    setTimeline(null);
     setReadError('');
 
     if (expandedId === id) {
       setExpandedId(null);
     } else {
       setExpandedId(id);
-      loadTimeline(id);
     }
   }
 
@@ -391,15 +270,6 @@ export default function ApplicationsList() {
                   let openHref = "";
                   if (app.jobUrl && (app.jobUrl.startsWith("http://") || app.jobUrl.startsWith("https://"))) {
                     openHref = app.jobUrl
-                  }
-
-                  // The journal for this row, ready once the loaded timeline belongs to it
-                  let timelineReady = false;
-                  let timelineItems: TimelineItem[] = [];
-
-                  if (timeline !== null && timeline.appId === app.id) {
-                    timelineReady = true;
-                    timelineItems = timeline.items
                   }
 
                   // What the AI read from the posting, in words
@@ -606,138 +476,7 @@ export default function ApplicationsList() {
                           {readError !== '' && (
                             <p style={{ color: 'var(--rust)', fontSize: 12, margin: '0 0 12px' }}>{readError}</p>
                           )}
-    
-                          <div style={{ marginBottom: 12 }}>
-                            <div className='logbook'>
-                              Logbook:
-                            </div>
-
-                            {!timelineReady && (
-                              <p style={{ color: 'var(--ink-soft)', fontSize: 12, margin: 0 }}>Retrieving journal entries...</p>
-                            )}
-
-                            {timelineReady && (
-                              <div style={{ maxHeight: 220, overflow: 'auto' }}>
-                                {timelineItems.map((item) => {
-                                  let isEditingThis = false;
-                                  let editText = '';
-                                  if (editingNote !== null && item.kind === 'note' && editingNote.id === item.id) {
-                                    isEditingThis = true;
-                                    editText = editingNote.text;
-                                  }
-
-                                  // The first stage entry is where the application started, so it gets no del
-                                  let firstStageId = -1;
-                                  for (const entry of timelineItems) {
-                                    if (entry.kind === 'stage') {
-                                      firstStageId = entry.id;
-                                      break;
-                                    }
-                                  }
-
-                                  return (
-                                    <div
-                                      key={`${item.kind}-${item.id}`}
-                                      style={{
-                                        display: 'flex',
-                                        gap: 12,
-                                        padding: '6px 0',
-                                        borderBottom: '1px dotted var(--rule)',
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          fontFamily: 'IBM Plex Mono, monospace',
-                                          fontSize: 12,
-                                          color: 'var(--ink-soft)',
-                                          width: 96,
-                                          flexShrink: 0,
-                                        }}
-                                      >
-                                        {timelineDate(item.date)}
-                                      </div>
-
-                                      <div style={{ flex: 1, minWidth: 0 }}>
-                                        {item.kind === 'stage' && (
-                                          <span style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 }}>
-                                            <span
-                                              className={`tab ${tabClass(item.text)}`}
-                                              style={{ display: 'inline-block', height: 12, marginRight: 8 }}
-                                            />
-                                            {item.text}
-                                          </span>
-                                        )}
-
-                                        {item.kind === 'note' && !isEditingThis && (
-                                          <div className='note-text'>{item.text}</div>
-                                        )}
-
-                                        {item.kind === 'note' && isEditingThis && (
-                                          <div>
-                                            <textarea
-                                              className='note-box'
-                                              value={editText}
-                                              onChange={(e) => setEditingNote({ id: item.id, text: e.target.value })}
-                                            />
-                                            <button onClick={() => handleSaveNoteToEdit(app.id)} style={linkButtonStyle}>
-                                              save
-                                            </button>
-                                            <button onClick={() => setEditingNote(null)} style={linkButtonStyle}>
-                                              cancel
-                                            </button>
-                                          </div>
-                                        )}
-                                      </div>
-                                      {item.kind === 'note' && !isEditingThis && (
-                                        <div style={{ flexShrink: 0 }}>
-                                          <button
-                                            onClick={() => setEditingNote({ id: item.id, text: item.text })}
-                                            style={linkButtonStyle}
-                                          >
-                                            edit
-                                          </button>
-                                          <button
-                                            onClick={() => handleDeleteNote(app.id, item.id)}
-                                            style={{ ...linkButtonStyle, color: 'var(--rust)', marginRight: 0 }}
-                                          >
-                                            del
-                                          </button>
-                                        </div>
-                                      )}
-
-                                      {item.kind === 'stage' && item.id !== firstStageId && (
-                                        <div style={{ flexShrink: 0 }}>
-                                          <button
-                                            onClick={() => handleDeleteStageEvent(app.id, item.id)}
-                                            style={{ ...linkButtonStyle, color: 'var(--rust)', marginRight: 0 }}
-                                          >
-                                            del
-                                          </button>
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-
-                            <div style={{ marginTop: 8 }}>
-                              <textarea
-                                className='note-box'
-                                style={{ minHeight: 20}}
-                                placeholder='Write what happened...'
-                                value={noteDraft}
-                                onChange={(e) => setNoteDraft(e.target.value)}
-                              />
-                              <button onClick={() => handleAddNote(app.id)} style={linkButtonStyle}>
-                                add note
-                              </button>
-                            </div>
-
-                            {noteError !== '' && (
-                              <p style={{ color: 'var(--rust)', fontSize: 12, margin: '6px 0 0' }}>{noteError}</p>
-                            )}
-                          </div>
+                          <Logbook applicationId={app.id} currentStage={app.currentStage} onChanged={load}/>
                           <div
                               style={{
                                 whiteSpace: 'pre-wrap',
