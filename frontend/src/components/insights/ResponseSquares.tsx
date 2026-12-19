@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getResponses, Period, ResponsesData } from "../../api";
+import type { Period } from "../../api"
+import { useResponses } from "../../hooks/useResponses"
 
 type ReplyItem = {name: string; total: number; responded: number};
 
@@ -60,31 +60,7 @@ function squareRow(item: ReplyItem, unit: number) {
 
 export default function ResponseSquares() {
   // Which period the Employer responses section covers, and its number
-  const [period, setPeriod] = useState<Period>("all");
-  const [responses, setResponses] = useState<ResponsesData | null>(null);  
-
-    // Loads again every time the period changes. "cancelled" stops a slow
-  // answer for an old period from replacing a newer one.
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadResponses() {
-      try {
-        const result = await getResponses(period);
-        if (!cancelled) {
-          setResponses(result);
-        }
-      } catch {
-        // The section stays as it was.
-      }
-    }
-
-    loadResponses();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [period]);
+  const { period, setPeriod, responses } = useResponses();
 
   const platformReplies: ReplyItem[] = [];
   const jobTypeReplies: ReplyItem[] = [];
