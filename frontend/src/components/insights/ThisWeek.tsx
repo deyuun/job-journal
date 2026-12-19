@@ -1,43 +1,13 @@
-import { useEffect, useState } from "react";
-import { getSummary, WeekFacts, WeeklySummary, writeSummary } from "../../api";
+import { useState } from "react";
+import type { WeekFacts } from "../../api";
+import { useSummary } from "../../hooks/useSummary";
 
 export default function ThisWeek() {
   // The weekly summary. null means it hasn't loaded yet
-  const [summary, setSummary] = useState<WeeklySummary | null>(null);
-  const [summaryBusy, setSummaryBusy] = useState(false);
-  const [summaryError, setSummaryError] = useState("");
-  const [summaryUnchanged, setSummaryUnchanged] = useState(false);
-  const [factsOpen, setFactsOpen] = useState(false);
+  const { summary, busy, error, unchanged, write } = useSummary();
 
   // On load this only asks for the saved summary. It never calls the AI
-  useEffect(() => {
-    async function loadSummary() {
-      try {
-        const saved = await getSummary();
-        setSummary(saved);
-      } catch {
-          // Having no summary to show is fine
-      }
-    }
-
-  loadSummary();
-  }, [])
-
-  async function handleWriteSummary() {
-    setSummaryBusy(true);
-    setSummaryError("");
-    setSummaryUnchanged(false);
-
-    try {
-      const result = await writeSummary();
-      setSummary(result);
-      setSummaryUnchanged(result.cached);
-    } catch {
-      setSummaryError("Couldn't write the summary. Try again in a minute.");
-    }
-
-    setSummaryBusy(false);
-  }
+  const [factsOpen, setFactsOpen] = useState(false);
 
   function toggleFacts() {
     if (factsOpen) {
@@ -69,7 +39,7 @@ export default function ThisWeek() {
   if (summaryText !== "") {
     summaryButton = "rewrite summary";
   }
-  if (summaryBusy) {
+  if (busy) {
     summaryButton = "writing...";
   }
 
@@ -91,18 +61,18 @@ export default function ThisWeek() {
 
       <button
         className="quiet-action"
-        onClick={handleWriteSummary}
-        disabled={summaryBusy}
+        onClick={write}
+        disabled={busy}
       >
         {summaryButton}
       </button>
 
       {summaryTime !== "" && <p className="summary-meta">Written {summaryTime}</p>}
-      {summaryUnchanged && (
+      {unchanged && (
         <p className="summary-meta">Nothing has changed since then, so this is the same summary.</p>
       )}
-      {summaryError !== "" && (
-        <p style={{ color: "var(--rust)", fontSize: 12, margin: "8px 0 0" }}>{summaryError}</p>
+      {error !== "" && (
+        <p style={{ color: "var(--rust)", fontSize: 12, margin: "8px 0 0" }}>{error}</p>
       )}
 
       {facts !== null && (
