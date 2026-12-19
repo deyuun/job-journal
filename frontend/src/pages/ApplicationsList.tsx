@@ -18,6 +18,7 @@ import {
 import { STAGES, stageClass } from '../lib/stages';
 import { monthKey, shortDate, timelineDate, toDateInputValue } from '../lib/dates';
 import { JOB_TYPES, platformColor, PLATFORMS } from '../lib/platform';
+import { groupByMonth } from '../lib/month';
 
 const linkButtonStyle: React.CSSProperties = {
   background: 'transparent',
@@ -36,12 +37,6 @@ type DetailsDraft = {
   jobType: string;
 }
 
-type MonthGroup = {
-  key: string; // "2026-10", used to match and open/close groups
-  label: string; // "October 2026", what shows on screen
-  apps: Application[];
-};
-
 function tabClass(stage: string) {
   if (['interview', 'final', 'offer'].includes(stage)) {
     return 'moving';
@@ -51,33 +46,6 @@ function tabClass(stage: string) {
   }
 
   return 'waiting';
-}
-
-// The API sends applications request first, so the months are created
-// newest first too and nothing needs sorting here
-function groupByMonth(apps: Application[]): MonthGroup[] {
-  const groups: MonthGroup[] = [];
-
-  for (const app of apps) {
-    const date = new Date(app.dateApplied);
-    const key = monthKey(date);
-
-    const existing = groups.find((group) => group.key === key);
-    if (existing) {
-      existing.apps.push(app);
-    } else {
-      groups.push({
-        key,
-        label: date.toLocaleDateString('en-US', {
-          month: 'long',
-          year: 'numeric',
-        }),
-        apps: [app],
-      });
-    }
-  }
-
-  return groups;
 }
 
 // "2 interview, 1 rejected", in the same order as the STAGES list
