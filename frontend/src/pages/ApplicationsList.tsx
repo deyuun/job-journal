@@ -15,16 +15,7 @@ import { platformColor } from '../lib/platform';
 import { groupByMonth } from '../lib/month';
 import Logbook from '../components/records/Logbook';
 import DetailsRow from '../components/records/DetailsRow';
-
-const linkButtonStyle: React.CSSProperties = {
-  background: 'transparent',
-  border: 'none',
-  color: 'var(--pine)',
-  cursor: 'pointer',
-  fontSize: 12,
-  fontFamily: 'IBM Plex Mono, monospace',
-  marginRight: 8,
-}
+import ReadPosting from '../components/records/ReadPosting';
 
 function tabClass(stage: string) {
   if (['interview', 'final', 'offer'].includes(stage)) {
@@ -122,22 +113,6 @@ export default function ApplicationsList() {
     load();
   }
 
-  async function handleReadPosting(id: number) {
-    setReadingId(id);
-    setReadError('');
-
-    try {
-      await rereadPosting(id);
-    } catch {
-      setReadError("Couldn't read the posting. Try again in a minute.");
-      setReadingId(null);
-      return;
-    }
-
-    setReadingId(null);
-    load();
-  }
-
   function toggleExpanded(id: number) {
     // Switching rows, or closing one, drops any unsaved platform/link edit
     setReadError('');
@@ -198,34 +173,6 @@ export default function ApplicationsList() {
                   let toggleSymbol = '+';
                   if (isExpanded) {
                     toggleSymbol = '-';
-                  }
-
-                  // What the AI read from the posting, in words
-                  let readSummary = "not read yet";
-                  if (app.degree) {
-                    let degreeText = "no degree mentioned";
-                    if (app.degree === "required") {
-                      degreeText = "degree required";
-                    } else if (app.degree === "preferred") {
-                      degreeText = "degree preferred";
-                    }
-
-                    let yearsText = "years not stated";
-                    if (app.minYears === 0) {
-                      yearsText = "no experience asked";
-                    } else if (app.minYears !== null) {
-                      yearsText = `${app.minYears}+ years exp.`;
-                    }
-
-                    readSummary = `${degreeText} · ${yearsText}`;
-                  }
-
-                  let readLabel = "read posting";
-                  if (app.degree) {
-                    readLabel = "read again";
-                  }
-                  if (readingId === app.id) {
-                    readLabel = "reading...";
                   }
 
                   return (
@@ -325,20 +272,7 @@ export default function ApplicationsList() {
                           }}
                         >
                           <DetailsRow app={app} onDateChange={(value) => handleDateChange(app.id, value)} onChanged={load}/>
-
-                          <div className='detail-row'>
-                            <span>Read from the job post: {readSummary}</span>
-                            <button
-                              onClick={() => handleReadPosting(app.id)}
-                              disabled={readingId === app.id}
-                              style={linkButtonStyle}
-                            >
-                              {readLabel}
-                            </button>
-                          </div>
-                          {readError !== '' && (
-                            <p style={{ color: 'var(--rust)', fontSize: 12, margin: '0 0 12px' }}>{readError}</p>
-                          )}
+                          <ReadPosting app={app} onChanged={load}/>
                           <Logbook applicationId={app.id} currentStage={app.currentStage} onChanged={load}/>
                           <div
                               style={{
