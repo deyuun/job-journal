@@ -1,54 +1,28 @@
-import { useEffect, useState } from "react"
-import { type Application, deleteApplication, getApplications, updateDate, updateStage } from "../api"
+import { useState } from "react"
 import MonthGroup from "../components/records/MonthGroup"
+import { useApplications } from "../hooks/useApplications"
 import { monthKey } from "../lib/dates"
 import { groupByMonth } from "../lib/month"
 
 export default function ApplicationsList() {
-  const [apps, setApps] = useState<Application[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { apps, loading, load, changeStage, changeDate, remove } = useApplications();
 
-  // Which row (by application id) is expanded. null means nothing is expanded
+  // Which row (by application id) is expanded. null means nothing is expanded.
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   // Which months are open. Starts with only the current month
   const [openMonths, setOpenMonths] = useState<string[]>([monthKey(new Date())]);
 
-  async function load() {
-    const data = await getApplications();
-    setApps(data);
-    setLoading(false);
-  }
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  // The logbook of an open row reloads itself when its stage changes
-  async function handleStageChange(id: number, stage: string) {
-    await updateStage(id, stage);
-    load();
-  }
-
   async function handleDateChange(id: number, value: string) {
-    if (value === "") {
-      return;
+    const saved = await changeDate(id, value);
+
+    if (saved) {
+      // Open the month it moved into
+      const newMonth = value.slice(0, 7);
+      if (!openMonths.includes(newMonth)) {
+        setOpenMonths([...openMonths, newMonth]);
+      }
     }
-
-    const year = Number(value.slice(0, 4));
-
-    if (year < 2000) {
-      return;
-    }
-
-    await updateDate(id, value);
-
-    // Open the month it moved into
-    const newMonth = value.slice(0, 7);
-    if (!openMonths.includes(newMonth)) {
-      setOpenMonths([...openMonths, newMonth]);
-    }
-    load();
   }
 
   async function handleDelete(id: number, company: string) {
@@ -58,8 +32,7 @@ export default function ApplicationsList() {
     if (!confirmed) {
       return;
     }
-    await deleteApplication(id);
-    load();
+    await remove(id);
   }
 
   function toggleExpanded(id: number) {
@@ -98,7 +71,7 @@ export default function ApplicationsList() {
           expandedId={expandedId}
           onToggleMonth={() => toggleMonth(group.key)}
           onToggleApp={toggleExpanded}
-          onStageChange={handleStageChange}
+          onStageChange={changeStage}
           onDateChange={handleDateChange}
           onDelete={handleDelete}
           onChanged={load}
