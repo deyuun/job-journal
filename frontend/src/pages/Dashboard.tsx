@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react"
-import { type DashboardData, getDashboard, getResponses, getSummary, Period, ResponsesData, updateStage, WeekFacts, WeeklySummary, writeSummary } from "../api"
-import StageStrip from "../components/insights/StageStrip";
-import Funnel from "../components/insights/Funnel";
-import TopSkills from "../components/insights/TopSkills";
-import RequirementStamps from "../components/insights/RequirementStamps";
-import QuietList from "../components/insights/QuietList";
-import ResponseSquares from "../components/insights/ResponseSquares";
-import ThisWeek from "../components/insights/ThisWeek";
+import Funnel from "../components/insights/Funnel"
+import QuietList from "../components/insights/QuietList"
+import RequirementStamps from "../components/insights/RequirementStamps"
+import ResponseSquares from "../components/insights/ResponseSquares"
+import StageStrip from "../components/insights/StageStrip"
+import ThisWeek from "../components/insights/ThisWeek"
+import TopSkills from "../components/insights/TopSkills"
+import { useDashboard } from "../hooks/useDashboard"
 
-export default function Dashboard(){
-  const [data, setData] = useState<DashboardData | null>(null);
-
-  async function load() {
-    const result = await getDashboard();
-    setData(result);
-  }
-  
-  useEffect(() => {
-    load();
-  }, [])
+export default function Dashboard() {
+  const { data, reload } = useDashboard();
 
   if (!data) {
-    return <p style={{color: "var(--ink-soft)"}}>Loading...</p>;
+    return <p style={{ color: "var(--ink-soft)" }}>Loading...</p>;
   }
 
   return (
@@ -30,13 +20,13 @@ export default function Dashboard(){
       <StageStrip currentStanding={data.currentStanding} />
       <Funnel funnel={data.funnel} />
       <ResponseSquares />
-      <RequirementStamps 
-        degrees={data.degrees} 
-        yearsAsked={data.yearsAsked} 
+      <RequirementStamps
+        degrees={data.degrees}
+        yearsAsked={data.yearsAsked}
         unreadPostings={data.unreadPostings}
       />
       <TopSkills topSkills={data.topSkills} />
-      <QuietList stalled={data.stalled} onChanged={load}/>
+      <QuietList stalled={data.stalled} onChanged={reload} />
     </div>
   )
 }
