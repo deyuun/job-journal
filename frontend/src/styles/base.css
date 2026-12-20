@@ -215,10 +215,6 @@ Everything sits inside this centered column. */
   border-bottom: 1px solid var(--rule);
 }
 
-.ledger-row.first-row {
-  border-top: 1px solid var(--ink);
-}
-
 .tab {
   width: 6px;
   height: 24px;
