@@ -1,0 +1,270 @@
+:root {
+  --paper: #E8E1D2;
+  --paper-raised: #F1ECE0;
+  --ink: #1F2A24;
+  --rule: #C3B9A4;
+  --ink-soft: #5B564B;
+  --pine: #2E5D50;
+  --rust: #8C3B2E;
+  --amber: #8A6A2F;
+  --paper-line: #D4CBBA;
+  --margin-line: rgba(140, 59, 46, 0.35);
+  --paper-light: #F8F5EC;
+  --paper-sheet: rgba(232, 225, 210, 0.9);
+}
+
+/* Reset default browser spacing so padding/borders behave predictably */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Public Sans', sans-serif;
+
+  background-image: linear-gradient(to bottom, transparent 31px, var(--paper-line) 31px);
+  background-size: 100% 32px;
+}
+
+body::before {
+  content: '';
+  display: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 64px;
+  width: 2px;
+  background-color: var(--margin-line);
+  pointer-events: none;
+}
+
+@media (min-width: 1000px) {
+  body::before {
+    display: block;
+  }
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+}
+
+/* PAGE LAYOUT 
+Everything sits inside this centered column. */
+
+.sheet {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 56px 24px;
+  position: relative;
+  z-index: 1;
+  background-color: var(--paper-sheet);
+  min-height: 100vh;
+}
+
+/* HEADER (top of the page) */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 18px;
+  margin-bottom: 36px;
+}
+
+.masthead-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.masthead-logo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+/* Tagline under title */
+.tagline {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-soft);
+  margin: 6px 0 0 0;
+}
+
+/* The notebook and pen drawing. The colors are set here and not in the JSX so they can use the same variables as the rest of the page*/
+.masthead-art {
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--pine);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-page {
+  fill: var(--paper-raised);
+}
+
+.art-lines {
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.art-pen {
+  fill: var(--ink);  
+}
+
+.art-stamp {
+  stroke: var(--rust);
+}
+
+.art-stamp-text{
+  fill: var(--rust);
+  stroke: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+}
+
+@media (max-width: 720px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+.masthead h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 42px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+/* 
+   NAVIGATION TABS
+   The three links at the top: new entry / open cases / standing
+*/
+
+.nav-tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.nav-tabs a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding-bottom: 4px;
+  cursor: pointer;
+}
+
+.section-label {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 16px 0;
+}
+
+/* This class gets added to whichever tab is currently selected */
+.nav-tabs a.active {
+  color: var(--ink);
+  border-bottom: 2px solid var(--pine);
+}
+
+/* A small pine text button, like "save" or "edit". Add danger for a rust one, like "del" */
+.link-button {
+  background: transparent;
+  border: none;
+  color: var(--pine);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  margin-right: 8px;
+}
+
+.link-button.danger {
+  color: var(--rust);
+  margin-right: 0;
+}
+
+/* ==== APPLICATIONS LIST ==== */
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-row.first-row {
+  border-top: 1px solid var(--ink);
+}
+
+.tab {
+  width: 6px;
+  height: 24px;
+  background-color: var(--rule);
+}
+
+.tab.stalled {
+  background-color: var(--rust);
+}
+
+.tab.moving {
+  background-color: var(--pine);
+}
+
+.tab.waiting {
+  background-color: var(--amber);
+}
+
+.ledger-company {
+  font-weight: 500;
+  font-size: 15px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-role {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--ink-soft);
+  flex: 1;
+}
+
+.month-toggle {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--ink-soft);
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.month-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
