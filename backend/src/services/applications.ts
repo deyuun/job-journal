@@ -1,0 +1,158 @@
+import { desc, eq } from "drizzle-orm";
+import { database } from "../db/index.js";
+import { applications, jobRequirements, notes, stageEvents } from "../db/schema.js";
+import { extractPosting, type ExtractedPosting } from "./llmExtract.js";
+
+export type NewApplication = {
+  company: string;
+  role: string;
+  jobDescription: string;
+  platform: string;
+  jobUrl: string | null;
+  jobType: string | null;
+};
+
+export async function createApplication(input: NewApplication) {
+  const [newApp] = await database
+    .insert(applications)
+    .values({
+      company: input.company,
+      role: input.role,
+      jobDescription: input.jobDescription,
+      platform: input.platform,
+      jobUrl: input.jobUrl,
+      jobType: input.jobType,
+      currentStage: "applied",
+    })
+    .returning();
+
+  if (!newApp) {
+    return null;
+  }
+
+  await database.insert(stageEvents)
+    .values({
+      applicationId: newApp.id,
+      stage: "applied",
+    })
+
+  // The AI reads the posting. It's wrapped in try/catch so a flaky free-tier
+  // API failure doesn't stop the application itself from saving
+  try {
+    const posting = await extractPosting(input.jobDescription);
+    if (posting.requirements.length > 0) {
+      await database.insert(jobRequirements).values(
+        posting.requirements.map((requirement) => ({
+          applicationId: newApp.id,
+          requirement,
+          source: "ai",
+        }))
+      )
+    }
+
+    await database
+      .update(applications)
+      .set({ degree: posting.degree, minYears: posting.minYears })
+      .where(eq(applications.id, newApp.id))
+  } catch (error) {
+    console.error("Extraction failed, application still saved:", error)
+  }
+
+  return newApp;
+}
+
+// Every application, newest first
+export async function listApplications() {
+  return database.select()
+    .from(applications)
+      .orderBy(desc(applications.dateApplied));
+}
+
+// Updates the application stage and logs the history event together (all or nothing)
+export async function setStage(id: number, stage: string) {
+  await database.transaction(async (transaction) => {
+    await transaction.update(applications).set({ currentStage: stage }).where(eq(applications.id, id));
+    await transaction.insert(stageEvents).values({ applicationId: id, stage });
+  });
+}
+
+export async function setDate(id: number, dateApplied: Date) {
+  await database.update(applications).set({ dateApplied }).where(eq(applications.id, id));
+}
+
+export async function setDetails(
+  id: number,
+  platform: string,
+  jobUrl: string | null,
+  jobType: string | null,
+) {
+  await database
+    .update(applications)
+    .set({ platform, jobUrl, jobType })
+    .where(eq(applications.id, id));
+}
+
+// Deletes an application and everything that points at it. The children go
+// first, because the database won't delete a row that other rows still use
+export async function deleteApplication(id: number) {
+  await database
+    .delete(stageEvents)
+    .where(eq(stageEvents.applicationId, id));
+  await database
+    .delete(jobRequirements)
+    .where(eq(jobRequirements.applicationId, id));
+  await database
+    .delete(notes)
+    .where(eq(notes.applicationId, id));
+  await database
+    .delete(applications)
+    .where(eq(applications.id, id));
+}
+
+// What reading a posting again can end with. The controller turns each
+// one into the right status code
+export type RereadResult =
+  | { status: "not-found" }
+  | { status: "failed" }
+  | { status: "done"; degree: string | null; minYears: number | null };
+
+// Reads a saved posting again, to fill in the degree and years. It only
+// adds skills when the application has none
+export async function rereadApplication(id: number): Promise<RereadResult> {
+  const [existing] = await database.select().from(applications).where(eq(applications.id, id));
+
+  if (!existing) {
+    return { status: "not-found" };
+  }
+
+  let posting: ExtractedPosting;
+  try {
+    posting = await extractPosting(existing.jobDescription);
+  } catch (error) {
+    console.error("Reading the posting again failed:", error);
+    return { status: "failed" };
+  }
+
+  await database
+    .update(applications)
+    .set({ degree: posting.degree, minYears: posting.minYears })
+    .where(eq(applications.id, id));
+
+  // Older applications already have skills, so only add them when there are none
+  const oldSkills = await database
+    .select()
+    .from(jobRequirements)
+    .where(eq(jobRequirements.applicationId, id));
+
+  if (oldSkills.length === 0 && posting.requirements.length > 0) {
+    await database.insert(jobRequirements).values(
+      posting.requirements.map((requirement) => ({
+        applicationId: id,
+        requirement,
+        source: "ai",
+      })),
+    );
+  }
+
+  return { status: "done", degree: posting.degree, minYears: posting.minYears };
+}

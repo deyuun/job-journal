@@ -1,5 +1,8 @@
 import { useState } from "react";
-import "./styles/ledger.css";
+import "./styles/base.css";
+import "./styles/forms.css";
+import "./styles/records.css";
+import "./styles/insights.css";
 import AddApplication from "./pages/AddApplication";
 import ApplicationsList from "./pages/ApplicationsList";
 import Dashboard from "./pages/Dashboard";

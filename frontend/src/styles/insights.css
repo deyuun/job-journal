@@ -1,0 +1,312 @@
+.stage-strip {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 18px;
+  margin-bottom: 40px;
+}
+
+.stage-box {
+  flex: 1 1 100px;
+  padding: 4px 14px 0 0;
+}
+
+/* The small colored bar above each number. The colors match the tabs in Open cases */
+.stage-bar {
+  width: 20px;
+  height: 4px;
+  background-color: var(--rule);
+}
+.stage-bar.moving {
+  background-color: var(--pine);
+}
+.stage-bar.stalled {
+  background-color: var(--rust);
+}
+.stage-bar.waiting {
+  background-color: var(--amber);
+}
+
+.stage-number {
+  font-family: 'Fraunces', serif;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.stage-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/*=== DASHBOARD ===*/
+.tally-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 15px;
+}
+
+.tally-line span:last-child {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+}
+
+.skill-line {
+  margin-bottom: 14px;
+}
+
+.skill-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.skill-head .count {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--ink-soft);
+}
+
+.skill-track {
+  height:6px;
+  background-color: var(--rule);
+}
+
+.skill-fill {
+  height: 6px;
+  background-color: var(--pine);
+}
+
+/* The short italic line under a heading that explains how something is counted */
+.insight-note {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 0 0 6px 0;
+}
+
+/* The small label above each list, like "By platform" */
+.sub-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 18px 0 10px 0;
+}
+
+/* The weekly summary box at the top of insights */
+.summary-box {
+  background-color: var(--paper-raised);
+  border: 1px solid var(--rule);
+  padding: 20px 22px;
+  margin-bottom: 40px;
+}
+
+/* The summary itself, in the serif so it reads like a line in the journal */
+.summary-text {
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.summary-empty {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 12px 0;
+}
+
+/* "Written Dec 9, 3:12 PM" and the notes under the button */
+.summary-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 8px 0 0 0;
+}
+
+/* The facts the summary was written from, shown when you open them */
+.facts-list {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  margin: 8px 0 0 26px;
+}
+
+.facts-list p {
+  margin: 0;
+}
+
+.facts-list .facts-title {
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+/* Employer responses: one row per platform or job type */
+.square-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.square-name {
+  width: 120px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.squares {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* One square is one application. Filled means it responded. */
+.square {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--pine);
+  display: inline-block;
+}
+
+.square.filled {
+  background-color: var(--pine);
+}
+
+.square-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* The key under the heading that explains the squares */
+.square-legend {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 0 0 6px 0;
+}
+
+.square-legend .square {
+  vertical-align: middle;
+  margin: 0 6px 0 0;
+}
+
+.square-legend .square + span {
+  margin-right: 16px;
+}
+
+
+/* The period picker: three small options in a row */
+.period-picker {
+  display: flex;
+  gap: 18px;
+  margin: 0 0 14px 0;
+}
+
+.period-option {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0 0 2px 0;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.period-option.active {
+  color: var(--ink);
+  border-bottom-color: var(--pine);
+}
+
+/* Degree and years: stamped boxes with a big number */
+.stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.stamp-box {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 8px 16px 6px 16px;
+  min-width: 112px;
+  transform: rotate(-1.5deg);
+}
+
+.stamp-box:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+/* A count of zero stays in place but fades, so the boxes with numbers stand out */
+.stamp-box.empty {
+  opacity: 0.55;
+}
+
+.stamp-number {
+  font-family: 'Fraunces', serif;
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.stamp-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.quiet-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.quiet-title {
+  flex: 1;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.quiet-action {
+  background: transparent;
+  border: none;
+  color: var(--pine);
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quiet-list {
+  border-top: 1px solid var(--ink);
+}
+
+.quiet-days {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}

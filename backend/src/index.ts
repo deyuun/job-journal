@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { router as applicationsRouter } from "./routes/applications.js";
+import { router as journalRouter } from "./routes/journal.js";
 import { router as dashboardRouter } from "./routes/dashboard.js";
 
 const app = express()
@@ -16,6 +17,7 @@ app.get("/api/health", (_req, res) => {
 })
 
 app.use("/applications", applicationsRouter);
+app.use("/applications", journalRouter);
 app.use("/dashboard", dashboardRouter);
 
 const PORT = process.env.PORT || 4000;

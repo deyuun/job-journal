@@ -1,0 +1,132 @@
+/* ==== ADD APPLICATION FORM ====*/
+.intake {
+  background-color: var(--paper-raised);
+  border: 1px solid var(--rule);
+  padding: 30px 30px 26px;
+}
+
+/* Puts two form fields side by side (like Company + Role) */
+.intake-row {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 28px;  
+}
+
+.intake-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  font-family: 'Public Sans', sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 6px 0;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 140px;
+  padding: 10px 12px;
+  font-family: inherit;
+  border: 1px solid var(--rule);
+}
+
+/* Highlight the field's underline when the user clicks into it */
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+/* The lines scroll with the text in notebox. */
+.field textarea.ruled {
+  background-color: var(--paper-light);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 23px,
+    var(--paper-line) 23px,
+    var(--paper-line) 24px
+  );
+  background-attachment: local;
+  line-height: 24px;
+  font-size: 14px;
+  border: 1px solid var(--rule);
+  padding: 6px 12px;
+  min-height: 216px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--ink-soft);
+}
+
+/* Dropdowns on the new entry form exact style like other fields */
+.field select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  font-family: 'Public Sans', sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 6px 0;
+}
+
+.field select:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+
+.file-btn {
+  margin-top: 6px;
+  background-color: var(--ink);
+  color: var(--paper);
+  border: none;
+  font-family: 'Public Sans', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 12px 26px;
+  cursor: pointer;
+}
+
+.file-btn:hover {
+  background-color: var(--pine);
+}
+
+.file-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The small italic line above the button */
+.form-note {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 22px 0;
+}
+
+/* On a narrow screen the two columns stack */
+@media (max-width: 720px) {
+  .intake-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+}

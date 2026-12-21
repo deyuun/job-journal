@@ -64,20 +64,29 @@ succeeding.
 ```
 backend/
   src/
-    db/           schema.ts, index.ts
-    routes/       applications.ts, dashboard.ts
-    services/     llmExtract.ts   the only file that calls an AI
-    validators/   schemas.ts
+    db/            schema.ts, index.ts
+    routes/        applications.ts, journal.ts, dashboard.ts    the URLs
+    controllers/   applications.ts, journal.ts, dashboard.ts    check the request, send the reply
+    services/      applications.ts, journal.ts, dashboard.ts,
+                   summary.ts, llmExtract.ts                    queries, rules, and the AI
+    validators/    schemas.ts
     index.ts
-  drizzle/        migrations, committed
+  drizzle/         migrations, committed
 frontend/
-  public/         favicon and the share image
+  public/          favicon and the share image
   src/
-    pages/        AddApplication.tsx, ApplicationsList.tsx, Dashboard.tsx
-    styles/       ledger.css
-    api.ts        every call to the backend
+    api/           one file per area, and every call to the backend
+    hooks/         what a page loads, and what it can do
+    components/    records/ and insights/
+    lib/           stages, dates, platforms, months
+    pages/         short, they only put components in order
+    styles/        base.css, forms.css, records.css, insights.css
     App.tsx
 ```
+
+A request moves through three layers. A route matches the URL, a controller
+checks the request and sends the reply, and a service does the work. Only
+services talk to the database, and none of them knows about requests.
 
 ## API
 
