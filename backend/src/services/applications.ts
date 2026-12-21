@@ -68,14 +68,12 @@ export async function listApplications() {
       .orderBy(desc(applications.dateApplied));
 }
 
-// Changes the current stage and adds a logbook entry. History is only added to
+// Updates the application stage and logs the history event together (all or nothing)
 export async function setStage(id: number, stage: string) {
-  await database.update(applications)
-    .set({ currentStage: stage })
-      .where(eq(applications.id, id));
-  await database
-    .insert(stageEvents)
-      .values({ applicationId: id, stage });
+  await database.transaction(async (transaction) => {
+    await transaction.update(applications).set({ currentStage: stage }).where(eq(applications.id, id));
+    await transaction.insert(stageEvents).values({ applicationId: id, stage });
+  });
 }
 
 export async function setDate(id: number, dateApplied: Date) {
