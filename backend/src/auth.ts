@@ -1,0 +1,41 @@
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { betterAuth } from "better-auth";
+import { database } from "./db/index.js";
+import { emailOTP } from "better-auth/plugins";
+import { sendLoginCode } from "./services/email.js";
+import * as schema from "./db/schema.js";
+
+const baseURL = process.env.BETTER_AUTH_URL;
+const secret = process.env.BETTER_AUTH_SECRET;
+const frontendUrl = process.env.FRONTEND_URL;
+
+// Stop at startup, with a clear message, if something is missing
+if (!baseURL || !secret || !frontendUrl) {
+  throw new Error("Set BETTER_AUTH_URL, BETTER_AUTH_SECRET, and FRONTEND_URL in .env");
+}
+
+export const auth = betterAuth({
+  database: drizzleAdapter(database, { provider: "pg", schema }),
+  baseURL,
+  secret,
+  // The addresses allowed to call the auth routes
+  trustedOrigins: [frontendUrl],
+  plugins: [
+    emailOTP({
+      otpLength: 6,
+      // 5 minutes, in seconds
+      expiresIn: 300,
+      // Wrong guesses before the code is locked
+      allowedAttempts: 3,
+      // The code is stored scrambled, so a copy of the database doesn't reveal valid codes
+      storeOTP: "hashed",
+      async sendVerificationOTP({ email, otp }) {
+        // Not awaited on purpose. Waiting would make the response time show
+        // whether an address already has an account
+        sendLoginCode(email, otp).catch((error) => {
+          console.error("Sending the login code failed:", error);
+        });
+      },
+    }),
+  ],
+});
