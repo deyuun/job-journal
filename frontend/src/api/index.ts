@@ -3,3 +3,4 @@
 export * from "./applications";
 export * from "./journal";
 export * from "./dashboard";
+export * from "./auth";
