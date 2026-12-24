@@ -1,4 +1,4 @@
-import { BASE_URL } from "./client";
+import { apiFetch, BASE_URL } from "./client";
 
 export type DashboardData = {
   funnel: { stage: string; count: number}[];
@@ -11,7 +11,7 @@ export type DashboardData = {
 }
 
 export async function getDashboard(): Promise<DashboardData> {
-  const res = await fetch(`${BASE_URL}/dashboard`);
+  const res = await apiFetch(`${BASE_URL}/dashboard`);
   if (!res.ok) {
     throw new Error("Failed to load dashboard");
   }
@@ -37,7 +37,7 @@ export type ResponsesData = {
 }
 
 export async function getResponses(period: Period): Promise<ResponsesData> {
-  const res = await fetch(`${BASE_URL}/dashboard/responses?period=${period}`);
+  const res = await apiFetch(`${BASE_URL}/dashboard/responses?period=${period}`);
   if (!res.ok) {
     throw new Error("Failed to load the response")
   }
@@ -62,7 +62,7 @@ export type WeeklySummary = {
 };
 
 export async function getSummary(): Promise<WeeklySummary> {
-  const res = await fetch(`${BASE_URL}/dashboard/summary`);
+  const res = await apiFetch(`${BASE_URL}/dashboard/summary`);
   if (!res.ok) {
     throw new Error("Failed to load the summary");
   }
@@ -70,7 +70,7 @@ export async function getSummary(): Promise<WeeklySummary> {
 }
 
 export async function writeSummary(): Promise<WeeklySummary> {
-  const res = await fetch(`${BASE_URL}/dashboard/summary`, {
+  const res = await apiFetch(`${BASE_URL}/dashboard/summary`, {
     method: "POST",
   });
   if (!res.ok) {
