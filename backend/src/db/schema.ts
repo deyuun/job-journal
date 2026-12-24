@@ -4,18 +4,25 @@ import { boolean, index, integer, pgTable, serial, text, timestamp } from "drizz
 // this defines the PostgreSQL - (applications - main)
 // Existing Job Journal tables
 export const applications = pgTable("applications", {
-  id: serial("id").primaryKey(),
-  company: text("company").notNull(),
-  role: text("role").notNull(),
-  jobDescription: text("job_description").notNull(),
-  currentStage: text("current_stage").notNull().default("applied"),
-  dateApplied: timestamp("date_applied").notNull().defaultNow(),
-  platform: text("platform"),
-  jobUrl: text("job_url"),
-  jobType: text("job_type"),
-  degree: text("degree"),
-  minYears: integer("min_years"),
-})
+    id: serial("id").primaryKey(),
+    company: text("company").notNull(),
+    role: text("role").notNull(),
+    jobDescription: text("job_description").notNull(),
+    currentStage: text("current_stage").notNull().default("applied"),
+    dateApplied: timestamp("date_applied").notNull().defaultNow(),
+    platform: text("platform"),
+    jobUrl: text("job_url"),
+    jobType: text("job_type"),
+    degree: text("degree"),
+    minYears: integer("min_years"),
+    // Who owns this application. null only for rows from before accounts
+    // existed, until they're claimed
+    userId: text("user_id").references(() => user.id),
+  }, 
+  
+  (table) => [index("applications_users_id_idx").on(table.userId)]
+);
+
 
 export const jobRequirements = pgTable("job_requirements", {
   id: serial("id").primaryKey(),
