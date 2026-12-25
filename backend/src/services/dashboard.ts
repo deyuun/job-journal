@@ -1,54 +1,66 @@
 import { sql } from "drizzle-orm";
 import { database } from "../db/index.js";
 
-export type Period = "month" | "quarter" | "all"
+export type Period = "month" | "quarter" | "all";
 
-// The numbers for the insights page, in the shape the API sends them
-export async function getDashboardNumbers() {
-  // how many applications EVER reached each stage, in the process, overall.
+// The numbers for one person's insights page. Every query is filtered by
+// user_id, so nobody sees anyone else's data.
+export async function getDashboardNumbers(userId: string) {
+  // how many of this person's applications EVER reached each stage
   const funnel = await database.execute(sql`
-    SELECT stage, COUNT(DISTINCT application_id) AS count
-    FROM stage_events
-    GROUP BY stage
+    SELECT e.stage, COUNT(DISTINCT e.application_id) AS count
+    FROM stage_events e
+    JOIN applications a ON a.id = e.application_id
+    WHERE a.user_id = ${userId}
+    GROUP BY e.stage
   `);
 
   const topSkills = await database.execute(sql`
-    SELECT requirements AS requirement, COUNT(*) AS count
-    FROM job_requirements
-    GROUP BY requirements
-    ORDER BY count DESC
+    SELECT r.requirements AS requirement, COUNT(*) AS count
+    FROM job_requirements r
+    JOIN applications a ON a.id = r.application_id
+    WHERE a.user_id = ${userId}
+    GROUP BY r.requirements
+    ORDER BY count DESC, r.requirements ASC
     LIMIT 10
   `);
 
-  // how many applications are sitting at each stage RIGHT NOW.
+  // how many applications are sitting at each stage RIGHT NOW
   const currentStanding = await database.execute(sql`
     SELECT current_stage, COUNT(*) AS count
     FROM applications
+    WHERE user_id = ${userId}
     GROUP BY current_stage
   `);
 
+  // The inner query only looks at this person's stage changes, so one
+  // person's page never reads through everyone's history
   const stalledApplications = await database.execute(sql`
     SELECT a.id, a.company, a.role, a.current_stage,
       EXTRACT(DAY FROM (NOW() AT TIME ZONE 'UTC') - latest.last_change) AS days_quiet
     FROM applications a
     JOIN (
-      SELECT application_id, MAX(occurred_at) AS last_change
-      FROM stage_events
-      GROUP BY application_id
+      SELECT e.application_id, MAX(e.occurred_at) AS last_change
+      FROM stage_events e
+      JOIN applications a2 ON a2.id = e.application_id
+      WHERE a2.user_id = ${userId}
+      GROUP BY e.application_id
     ) latest ON latest.application_id = a.id
-    WHERE latest.last_change < (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
+    WHERE a.user_id = ${userId}
+    AND latest.last_change < (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
     AND a.current_stage NOT IN ('rejected', 'offer', 'ghosted')
     ORDER BY latest.last_change ASC
-  `)
+  `);
 
   const degrees = await database.execute(sql`
     SELECT degree, COUNT(*) AS count
     FROM applications
-    WHERE degree IS NOT NULL
+    WHERE user_id = ${userId}
+    AND degree IS NOT NULL
     GROUP BY degree
-  `)
+  `);
 
-   // How many years of experience postings ask for, in four groups
+  // How many years of experience postings ask for, in four groups
   const yearsAsked = await database.execute(sql`
     SELECT
       CASE
@@ -59,16 +71,18 @@ export async function getDashboardNumbers() {
       END AS bucket,
       COUNT(*) AS count
     FROM applications
-    WHERE degree IS NOT NULL
+    WHERE user_id = ${userId}
+    AND degree IS NOT NULL
     GROUP BY bucket
-  `)
+  `);
 
-  // How many applications haven't been read yet
+  // How many of this person's applications haven't been read yet
   const unread = await database.execute(sql`
     SELECT COUNT(*) AS count
     FROM applications
-    WHERE degree IS NULL
-  `)
+    WHERE user_id = ${userId}
+    AND degree IS NULL
+  `);
 
   let unreadPostings = 0;
   const unreadRow = unread.rows[0];
@@ -77,9 +91,9 @@ export async function getDashboardNumbers() {
   }
 
   return {
-    funnel: funnel.rows, 
-    currentStanding: currentStanding.rows, 
-    topSkills: topSkills.rows, 
+    funnel: funnel.rows,
+    currentStanding: currentStanding.rows,
+    topSkills: topSkills.rows,
     stalledApplications: stalledApplications.rows,
     degrees: degrees.rows,
     yearsAsked: yearsAsked.rows,
@@ -87,8 +101,8 @@ export async function getDashboardNumbers() {
   };
 }
 
-// The Employer responses numbers, for applications filed in the period
-export async function getResponses(period: Period) {
+// The Employer responses numbers, for this person's applications filed in the period
+export async function getResponses(period: Period, userId: string) {
   // The oldest filing date to count. -infinity means no limit
   const since = sql`CASE ${period}::text
     WHEN 'month' THEN (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
@@ -96,46 +110,53 @@ export async function getResponses(period: Period) {
     ELSE '-infinity'::timestamp
   END`;
 
-  // "latest" holds each application's most recent stage that isn't ghosted
-  // An application has responded when that stage is anything but applied
+  // "latest" holds each of this person's applications' most recent stage that
+  // isn't ghosted. An application has responded when that stage is anything
+  // but applied
   const repliesByPlatform = await database.execute(sql`
     WITH latest AS (
-      SELECT DISTINCT ON (application_id) application_id, stage
-      FROM stage_events
-      WHERE stage <> 'ghosted'
-      ORDER BY application_id, occurred_at DESC, id DESC
+      SELECT DISTINCT ON (e.application_id) e.application_id, e.stage
+      FROM stage_events e
+      JOIN applications a2 ON a2.id = e.application_id
+      WHERE e.stage <> 'ghosted'
+      AND a2.user_id = ${userId}
+      ORDER BY e.application_id, e.occurred_at DESC, e.id DESC
     )
     SELECT a.platform,
       COUNT(*) AS total,
       COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
     FROM applications a
     LEFT JOIN latest l ON l.application_id = a.id
-    WHERE a.platform IS NOT NULL
+    WHERE a.user_id = ${userId}
+    AND a.platform IS NOT NULL
     AND a.date_applied >= ${since}
     GROUP BY a.platform
     ORDER BY total DESC, a.platform ASC
-  `)
+  `);
 
   const repliesByJobType = await database.execute(sql`
     WITH latest AS (
-      SELECT DISTINCT ON (application_id) application_id, stage
-      FROM stage_events
-      WHERE stage <> 'ghosted'
-      ORDER BY application_id, occurred_at DESC, id DESC
+      SELECT DISTINCT ON (e.application_id) e.application_id, e.stage
+      FROM stage_events e
+      JOIN applications a2 ON a2.id = e.application_id
+      WHERE e.stage <> 'ghosted'
+      AND a2.user_id = ${userId}
+      ORDER BY e.application_id, e.occurred_at DESC, e.id DESC
     )
     SELECT a.job_type,
       COUNT(*) AS total,
       COUNT(*) FILTER (WHERE l.stage <> 'applied') AS responded
     FROM applications a
     LEFT JOIN latest l ON l.application_id = a.id
-    WHERE a.job_type IS NOT NULL
+    WHERE a.user_id = ${userId}
+    AND a.job_type IS NOT NULL
     AND a.date_applied >= ${since}
     GROUP BY a.job_type
     ORDER BY total DESC, a.job_type ASC
-  `)
-  
+  `);
+
   return {
     repliesByPlatform: repliesByPlatform.rows,
     repliesByJobType: repliesByJobType.rows,
-  }
+  };
 }
