@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./styles/base.css";
 import "./styles/forms.css";
 import "./styles/records.css";
@@ -10,20 +10,42 @@ import Dashboard from "./pages/Dashboard";
 import AccountBar from "./components/auth/AccountBar";
 import SignInCard from "./components/auth/SignInCard";
 import { useCurrentUser } from "./hooks/useCurrentUser";
+import { isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
+import { GuestContext } from "./lib/guestContext";
 
 type Page = "add" | "list" | "dashboard";
 
 export default function App() {
   const [page, setPage] = useState<Page>("add");
 
-    const { user, loading } = useCurrentUser();
+  const { user, loading } = useCurrentUser();
+  const [guestMode, setGuestMode] = useState(isGuestMode());
+  const isGuest = user === null && guestMode;
+
+  useEffect(() => {
+    if (user !== null) {
+      stopGuestMode();
+      setGuestMode(false);
+    }
+  }, [user]);
+
+
+  function tryAsGuest() {
+    startGuestMode();
+    setGuestMode(true);
+  }
+
+  function leaveGuest() {
+    stopGuestMode();
+    setGuestMode(false);
+  }
 
   // What goes under the masthead depends on whether someone is signed in
   let body = null;
   if (loading) {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
-  } else if (user === null) {
-    body = <SignInCard />;
+  } else if (user === null && guestMode === false) {
+    body = <SignInCard onTryGuest={tryAsGuest} />;
   } else {
     body = (
       <div>
@@ -41,44 +63,46 @@ export default function App() {
   }
   
   return (
-    <div className="sheet">
-      {user !== null && <AccountBar email={user.email} />}
-        <div className="masthead">
-          <div className="masthead-title">
-            <img className="masthead-logo" src="/favicon-512.png?v=2" alt="" width="56" height="56" />
-            <div>
-              <h1>The Job Journal</h1>
-              <p className="tagline">One application at a time.</p>
+    <GuestContext.Provider value={isGuest}>
+      <div className="sheet">
+        {user !== null && <AccountBar email={user.email} />}
+          <div className="masthead">
+            <div className="masthead-title">
+              <img className="masthead-logo" src="/favicon-512.png?v=2" alt="" width="56" height="56" />
+              <div>
+                <h1>The Job Journal</h1>
+                <p className="tagline">One application at a time.</p>
+              </div>
             </div>
+
+            <svg
+              className="masthead-art"
+              aria-hidden="true"
+              width="200"
+              height="120"
+              viewBox="0 0 200 120"
+            >
+              <path className="art-page" d="M28 34 L102 42 L102 104 L28 96 Z" />
+              <path className="art-page" d="M102 42 L176 34 L176 96 L102 104 Z" />
+              <path
+                className="art-lines"
+                d="M40 52 L90 57 M40 64 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
+              />
+              <g transform="rotate(32 150 40)">
+                <rect className="art-pen" x="144" y="2" width="10" height="56" rx="2" />
+                <path d="M144 58 L149 72 L154 58" />
+              </g>
+              <g className="art-stamp" transform="rotate(-12 42 30)">
+                <circle cx="42" cy="30" r="25" />
+                <circle cx="42" cy="30" r="21" strokeWidth="1" />
+                <text className="art-stamp-text" x="42" y="28" textAnchor="middle">JOB</text>
+                <text className="art-stamp-text" x="42" y="39" textAnchor="middle">LOG</text>
+              </g>
+            </svg>
           </div>
 
-          <svg
-            className="masthead-art"
-            aria-hidden="true"
-            width="200"
-            height="120"
-            viewBox="0 0 200 120"
-          >
-            <path className="art-page" d="M28 34 L102 42 L102 104 L28 96 Z" />
-            <path className="art-page" d="M102 42 L176 34 L176 96 L102 104 Z" />
-            <path
-              className="art-lines"
-              d="M40 52 L90 57 M40 64 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
-            />
-            <g transform="rotate(32 150 40)">
-              <rect className="art-pen" x="144" y="2" width="10" height="56" rx="2" />
-              <path d="M144 58 L149 72 L154 58" />
-            </g>
-            <g className="art-stamp" transform="rotate(-12 42 30)">
-              <circle cx="42" cy="30" r="25" />
-              <circle cx="42" cy="30" r="21" strokeWidth="1" />
-              <text className="art-stamp-text" x="42" y="28" textAnchor="middle">JOB</text>
-              <text className="art-stamp-text" x="42" y="39" textAnchor="middle">LOG</text>
-            </g>
-          </svg>
-        </div>
-
-        {body}
-    </div>
+          {body}
+      </div>
+    </GuestContext.Provider>
   )
 }

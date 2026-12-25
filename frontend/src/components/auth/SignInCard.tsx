@@ -5,7 +5,11 @@ import CodeBoxes from "./CodeBoxes"
 // How long to wait before another code can be asked for, in seconds
 const RESEND_WAIT = 30;
 
-export default function SignInCard() {
+type SignInCardProps = {
+  onTryGuest: () => void;
+};
+
+export default function SignInCard({ onTryGuest }: SignInCardProps) {
   // "email" asks for the address, "code" asks for the six digits
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -121,6 +125,9 @@ export default function SignInCard() {
 
           <button className="file-btn" type="submit" disabled={busy}>
             {sendLabel}
+          </button>
+          <button type="button" className="guest-link" onClick={onTryGuest} disabled={busy}>
+            Try it without an account
           </button>
         </form>
       </div>

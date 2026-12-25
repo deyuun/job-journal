@@ -108,3 +108,14 @@
   margin-right: 0;
   font-size: 11px;
 }
+
+.guest-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 14px;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
