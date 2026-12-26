@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { importApplications } from "../../api";
 import { loadGuestEntries, clearGuestEntries } from "../../lib/guestStore";
+import { countGuestEntries } from "../../lib/guestStore";
 
 type ImportCardProps = {
   count: number;
@@ -35,23 +36,39 @@ export function ImportCard({ count, onDone }: ImportCardProps) {
     word = "entry";
   }
 
-  let label = "Add them"; 
+  let label = "Add to my account"; 
   if (busy) { 
     label = "Adding..."; 
   }
 
+  const squares = [];
+  for (let i = 0; i < count; i++) {
+    squares.push(<span key={i} className="import-square"></span>);
+  }
+
   return (
     <div className="import-card">
-      <h2>Bring your trial with you?</h2>
-      <p>You logged {count} {word} before signing in. Add them to your account?</p>
-      {error !== "" && <p className="form-error">{error}</p>}
+      <span className="guest-stamp import-stamp">GUEST</span>
+
+      <h2>Keep your guest entries?</h2>
+      <p className="import-text">
+        You filed {count} {word} as a guest. Add them to your account?
+      </p>
+
+      <div className="import-squares" aria-hidden="true">
+        {squares}
+      </div>
+
+      {error !== "" && <p className="auth-error">{error}</p>}
+
       <div className="import-actions">
-        <button type="button" onClick={addThem} disabled={busy}>
+        <button type="button" className="file-btn" onClick={addThem} disabled={busy}>
           {label}
         </button>
+
         {confirmingDiscard === false && (
           <button type="button" className="guest-link" onClick={() => setConfirmingDiscard(true)}>
-            Discard
+            No thanks, discard them
           </button>
         )}
         {confirmingDiscard && (

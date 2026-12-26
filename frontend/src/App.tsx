@@ -24,11 +24,13 @@ export default function App() {
   const [guestMode, setGuestMode] = useState(isGuestMode());
   const isGuest = user === null && guestMode;
   const [guestCount, setGuestCount] = useState(countGuestEntries());
+  const [fromGuest, setFromGuest] = useState(false);
 
   useEffect(() => {
     if (user !== null) {
       stopGuestMode();
       setGuestMode(false);
+      setFromGuest(false);
     }
   }, [user]);
 
@@ -38,9 +40,18 @@ export default function App() {
     setGuestMode(true);
   }
 
+  
   function leaveGuest() {
     stopGuestMode();
     setGuestMode(false);
+    setFromGuest(true);
+    setGuestCount(countGuestEntries());
+  }
+
+  function cancelSignIn() {
+    setFromGuest(false);
+    startGuestMode();
+    setGuestMode(true);
   }
 
   // What goes under the masthead depends on whether someone is signed in
@@ -48,7 +59,11 @@ export default function App() {
   if (loading) {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
   } else if (user === null && guestMode === false) {
-    body = <SignInCard onTryGuest={tryAsGuest} />;
+    if (fromGuest) {
+      body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} />;
+    } else {
+      body = <SignInCard onTryGuest={tryAsGuest} />;
+    }
   } else if (user !== null && guestCount > 0) {
     body = <ImportCard count={guestCount} onDone={() => setGuestCount(0)} />;
   } else {

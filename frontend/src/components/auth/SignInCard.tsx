@@ -7,9 +7,10 @@ const RESEND_WAIT = 30;
 
 type SignInCardProps = {
   onTryGuest: () => void;
+  onCancel?: () => void;
 };
 
-export default function SignInCard({ onTryGuest }: SignInCardProps) {
+export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
   // "email" asks for the address, "code" asks for the six digits
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -126,9 +127,16 @@ export default function SignInCard({ onTryGuest }: SignInCardProps) {
           <button className="file-btn" type="submit" disabled={busy}>
             {sendLabel}
           </button>
-          <button type="button" className="guest-link" onClick={onTryGuest} disabled={busy}>
-            Try it without an account
-          </button>
+          {onCancel === undefined && (
+            <button type="button" className="guest-link" onClick={onTryGuest} disabled={busy}>
+              Try it without an account
+            </button>
+          )}
+          {onCancel !== undefined && (
+            <button type="button" className="guest-link" onClick={onCancel} disabled={busy}>
+              Cancel, back to my guest entries
+            </button>
+          )}
         </form>
       </div>
     );
@@ -169,6 +177,11 @@ export default function SignInCard({ onTryGuest }: SignInCardProps) {
         <button className="link-button" onClick={changeEmail}>
           use a different email
         </button>
+        {onCancel !== undefined && (
+          <button className="link-button" onClick={onCancel}>
+            cancel
+          </button>
+        )}
       </div>
     </div>
   );

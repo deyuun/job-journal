@@ -183,13 +183,53 @@
 }
 
 .import-card {
-  border: 1px dashed currentColor;
-  padding: 24px;
+  position: relative;
+  margin-top: 28px;
+  padding: 30px 28px 26px;
+  border: 2px solid currentColor;
+  box-shadow: 6px 6px 0 currentColor;
+}
+
+.import-card h2 {
+  margin: 0 0 10px;
+  font-family: inherit;
+  font-size: 1.5rem;
+}
+
+.import-text {
+  margin: 0 0 18px;
+  max-width: 46ch;
+  line-height: 1.5;
+}
+
+.import-stamp {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+}
+
+.import-squares {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.import-square {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  background: currentColor;
+  opacity: 0.85;
 }
 
 .import-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.import-actions .guest-link {
+  display: inline;
+  margin: 0;
 }
