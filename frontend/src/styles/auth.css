@@ -173,18 +173,17 @@
 
 .insights-locked {
   position: relative;
-  min-height: 440px;
+  min-height: 430px;
   margin-top: 8px;
-  overflow: hidden;
 }
 
-/* The faded sample of the real page */
-.locked-preview {
+/* The page behind, with its content blacked out */
+.locked-redacted {
   padding: 18px 6px;
-  opacity: 0.5;
-  filter: blur(3px);
-  pointer-events: none;
-  user-select: none;
+}
+
+.redacted-section {
+  margin-bottom: 28px;
 }
 
 .locked-preview-label {
@@ -194,81 +193,58 @@
   text-transform: uppercase;
 }
 
-.locked-squares {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 24px;
-}
-
-.locked-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.locked-chip {
-  padding: 2px 10px;
-  border: 1.5px solid currentColor;
-  font-size: 0.85rem;
-}
-
-.locked-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.locked-bar-label {
-  width: 80px;
-  font-size: 0.8rem;
-}
-
-.locked-bar {
+.redacted-bar {
   display: block;
-  height: 14px;
-  background: currentColor;
-  opacity: 0.7;
+  height: 16px;
+  margin-bottom: 8px;
+  background: var(--ink);
 }
 
-/* The taped note on top */
-.locked-panel {
+/* The note, pinned on at a slight angle and off to one side */
+.locked-note {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(460px, 88%);
-  padding: 36px 28px 22px;
-  background: var(--paper);
+  top: 64px;
+  right: 3%;
+  width: min(420px, 90%);
+  padding: 30px 26px 24px;
+  background: var(--paper-light);
   border: 1px solid currentColor;
-  text-align: center;
+  text-align: left;
+  transform: rotate(-1.2deg);
 }
 
-.locked-panel::before {
+.locked-note::before {
   content: "";
   position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 100px;
-  height: 24px;
+  top: -11px;
+  left: 22px;
+  width: 84px;
+  height: 22px;
   background: var(--rust);
   opacity: 0.28;
-  transform: translateX(-50%) rotate(-3deg);
+  transform: rotate(-6deg);
+}
+
+.locked-note h2 {
+  margin: 0 0 10px;
+  padding-right: 56px;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.locked-note p {
+  margin: 0 0 18px;
+  line-height: 1.5;
 }
 
 .locked-seal {
-  display: block;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 12px;
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 46px;
+  height: 46px;
   color: var(--rust);
   transform: rotate(-8deg);
-}
-
-.locked-seal:hover {
-  animation: lock-shake 0.7s ease-in-out 1;
 }
 
 .locked-seal.shaking {
@@ -310,34 +286,6 @@
   .locked-seal.shaking {
     animation: none;
   }
-}
-
-.locked-panel h2 {
-  margin: 0 0 8px;
-  font-size: 1.3rem;
-}
-
-.locked-text {
-  margin: 0 0 18px;
-  line-height: 1.5;
-}
-
-.locked-small {
-  margin: 12px 0 0;
-  font-size: 0.8rem;
-  font-style: italic;
-  opacity: 0.75;
-}
-
-.sample-square {
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid currentColor;
-  opacity: 0.5;
-}
-
-.sample-square.filled {
-  background: currentColor;
 }
 
 .guest-banner {
