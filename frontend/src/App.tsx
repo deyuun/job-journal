@@ -25,12 +25,15 @@ export default function App() {
   const isGuest = user === null && guestMode;
   const [guestCount, setGuestCount] = useState(countGuestEntries());
   const [fromGuest, setFromGuest] = useState(false);
+  const [importSkipped, setImportSkipped] = useState(false);
 
   useEffect(() => {
     if (user !== null) {
       stopGuestMode();
       setGuestMode(false);
       setFromGuest(false);
+    } else {
+      setImportSkipped(false);
     }
   }, [user]);
 
@@ -64,8 +67,14 @@ export default function App() {
     } else {
       body = <SignInCard onTryGuest={tryAsGuest} />;
     }
-  } else if (user !== null && guestCount > 0) {
-    body = <ImportCard count={guestCount} onDone={() => setGuestCount(0)} />;
+  } else if (user !== null && guestCount > 0 && importSkipped === false) {
+    body = (
+      <ImportCard
+        count={guestCount}
+        onDone={() => setGuestCount(0)}
+        onLater={() => setImportSkipped(true)}
+      />
+    );
   } else {
     body = (
       <div>

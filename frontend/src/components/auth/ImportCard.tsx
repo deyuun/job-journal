@@ -6,9 +6,10 @@ import { countGuestEntries } from "../../lib/guestStore";
 type ImportCardProps = {
   count: number;
   onDone: () => void;
+  onLater: () => void;
 };
 
-export function ImportCard({ count, onDone }: ImportCardProps) {
+export function ImportCard({ count, onDone, onLater }: ImportCardProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
@@ -64,6 +65,10 @@ export function ImportCard({ count, onDone }: ImportCardProps) {
       <div className="import-actions">
         <button type="button" className="file-btn" onClick={addThem} disabled={busy}>
           {label}
+        </button>
+
+        <button type="button" className="guest-link" onClick={onLater} disabled={busy}>
+          Not now
         </button>
 
         {confirmingDiscard === false && (
