@@ -3,6 +3,8 @@ import { database } from "../db/index.js";
 import { applications, jobRequirements, notes, stageEvents } from "../db/schema.js";
 import { extractPosting, type ExtractedPosting } from "./llmExtract.js";
 import { ownsApplication } from "./ownership.js";
+import type { guestEntrySchema } from "../validators/schemas.js";
+import type z from "zod";
 
 export type NewApplication = {
   company: string;
@@ -12,6 +14,59 @@ export type NewApplication = {
   jobUrl: string | null;
   jobType: string | null;
 };
+
+type ImportEntry = z.infer<typeof guestEntrySchema>;
+
+export async function importApplications(entries: ImportEntry[], userId: string): Promise<number> {
+  await database.transaction(async (transaction) => {
+    for (const entry of entries) {
+      const [created] = await transaction
+        .insert(applications)
+        .values({
+          company: entry.company,
+          role: entry.role,
+          jobDescription: entry.jobDescription,
+          dateApplied: new Date(entry.appliedDate),
+          currentStage: entry.stage,
+          platform: entry.platform,
+          jobUrl: entry.jobUrl,
+          jobType: entry.jobType,
+          userId,
+        })
+        .returning({ id: applications.id });
+
+      if (!created) {
+        throw new Error("Could not save an imported application");
+      }
+
+      // Every application needs at least one logbook entry for the funnel math
+      if (entry.stageEvents.length === 0) {
+        await transaction.insert(stageEvents).values({
+          applicationId: created.id,
+          stage: entry.stage,
+        });
+      } else {
+        for (const event of entry.stageEvents) {
+          await transaction.insert(stageEvents).values({
+            applicationId: created.id,
+            stage: event.stage,
+            occurredAt: new Date(event.date),
+          });
+        }
+      }
+
+      for (const note of entry.notes) {
+        await transaction.insert(notes).values({
+          applicationId: created.id,
+          body: note.text,
+          createdAt: new Date(note.createdAt),
+        });
+      }
+    }
+  });
+
+  return entries.length;
+}
 
 // Saves an application for this person, logs its first stage, and has the AI
 // read the posting. Returns null if the application couldn't be saved
