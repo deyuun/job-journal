@@ -21,6 +21,14 @@ type Page = "add" | "list" | "dashboard";
 export default function App() {
   const [page, setPage] = useState<Page>("add");
   const { user, loading } = useCurrentUser();
+  const [checkedOnce, setCheckedOnce] = useState(false);
+
+  useEffect(() => {
+    if (loading === false) {
+      setCheckedOnce(true);
+    }
+  }, [loading]);
+
   const [guestMode, setGuestMode] = useState(isGuestMode());
   const isGuest = user === null && guestMode;
   const [guestCount, setGuestCount] = useState(countGuestEntries());
@@ -79,7 +87,7 @@ export default function App() {
     importedWord = "entry was";
   }
 
-  if (loading) {
+  if (loading && checkedOnce === false) {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
   } else if (user === null && guestMode === false) {
     if (fromGuest) {
