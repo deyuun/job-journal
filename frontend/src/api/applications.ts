@@ -1,3 +1,4 @@
+import { GuestApplication } from "../lib/guestStore";
 import { apiFetch, BASE_URL } from "./client";
 
 export type Application = {
@@ -13,6 +14,19 @@ export type Application = {
   degree: string | null;
   minYears: number | null;
 };
+
+export async function importApplications(entries: GuestApplication[]): Promise<boolean> {
+  try {
+    const response = await apiFetch(`${BASE_URL}/applications/import`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entries }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 export async function createApplication(input: {
   company: string;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./styles/base.css";
 import "./styles/forms.css";
 import "./styles/records.css";
@@ -10,75 +10,182 @@ import Dashboard from "./pages/Dashboard";
 import AccountBar from "./components/auth/AccountBar";
 import SignInCard from "./components/auth/SignInCard";
 import { useCurrentUser } from "./hooks/useCurrentUser";
+import { countGuestEntries, isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
+import { GuestContext } from "./lib/guestContext";
+import { InsightsLocked } from "./components/insights/InsightsLocked";
+import { GuestBanner } from "./components/auth/GuestBanner";
+import { ImportCard } from "./components/auth/ImportCard";
 
 type Page = "add" | "list" | "dashboard";
 
 export default function App() {
   const [page, setPage] = useState<Page>("add");
+  const { user, loading } = useCurrentUser();
+  const [checkedOnce, setCheckedOnce] = useState(false);
 
-    const { user, loading } = useCurrentUser();
+  useEffect(() => {
+    if (loading === false) {
+      setCheckedOnce(true);
+    }
+  }, [loading]);
+
+  const [guestMode, setGuestMode] = useState(isGuestMode());
+  const isGuest = user === null && guestMode;
+  const [guestCount, setGuestCount] = useState(countGuestEntries());
+  const [fromGuest, setFromGuest] = useState(false);
+  const [importSkipped, setImportSkipped] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
+
+  useEffect(() => {
+    if (user !== null) {
+      stopGuestMode();
+      setGuestMode(false);
+      setFromGuest(false);
+    } else {
+      setImportSkipped(false);
+    }
+  }, [user]);
+
+
+  function tryAsGuest() {
+    startGuestMode();
+    setGuestMode(true);
+  }
+
+  
+  function leaveGuest() {
+    stopGuestMode();
+    setGuestMode(false);
+    setFromGuest(true);
+    setGuestCount(countGuestEntries());
+  }
+
+  function cancelSignIn() {
+    setFromGuest(false);
+    startGuestMode();
+    setGuestMode(true);
+  }
+
+  function finishImport(imported: boolean) {
+    if (imported) {
+      setImportedCount(guestCount);
+      setPage("list");
+    }
+    setGuestCount(0);
+  }
 
   // What goes under the masthead depends on whether someone is signed in
   let body = null;
-  if (loading) {
+
+  let waitingWord = "entries";
+  if (guestCount === 1) {
+    waitingWord = "entry";
+  }
+
+  let importedWord = "entries were";
+  if (importedCount === 1) {
+    importedWord = "entry was";
+  }
+
+  if (loading && checkedOnce === false) {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
-  } else if (user === null) {
-    body = <SignInCard />;
+  } else if (user === null && guestMode === false) {
+    if (fromGuest) {
+      body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} />;
+    } else {
+      body = <SignInCard onTryGuest={tryAsGuest} />;
+    }
+  } else if (user !== null && guestCount > 0 && importSkipped === false) {
+    body = (
+      <ImportCard
+        count={guestCount}
+        onDone={finishImport}
+        onLater={() => setImportSkipped(true)}
+      />
+    );
   } else {
     body = (
       <div>
+        {isGuest && <GuestBanner onSignIn={leaveGuest} showSignIn={page !== "dashboard"} />}
+        {user !== null && guestCount > 0 && importSkipped && (
+          <p className="import-reminder">
+            {guestCount} guest {waitingWord} waiting in this browser.{" "}
+            <button type="button" className="guest-link" onClick={() => setImportSkipped(false)}>
+              Add them to your account
+            </button>
+          </p>
+        )}
+
+        {user !== null && importedCount > 0 && (
+          <div className="import-notice">
+            <p>
+              {importedCount} guest {importedWord} added to your account. Their postings
+              haven't been read yet, so Insights will look thin until they are. Open each
+              entry below and press Read posting.
+            </p>
+            <button type="button" className="guest-link" onClick={() => setImportedCount(0)}>
+              Got it
+            </button>
+          </div>
+        )}
+
         <nav className="nav-tabs">
           <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
           <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>
           <a className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>insights</a>
         </nav>
 
-        {page === "add" && <AddApplication />}
-        {page === "list" && <ApplicationsList />}
-        {page === "dashboard" && <Dashboard />}
+        <div hidden={page !== "add"}>
+          <AddApplication />
+        </div>
+        {page === "list" && <ApplicationsList onAdd={() => setPage("add")} />}
+        {page === "dashboard" && isGuest && <InsightsLocked onSignIn={leaveGuest} />}
+        {page === "dashboard" && isGuest === false && <Dashboard />}
       </div>
     );
   }
-  
+
   return (
-    <div className="sheet">
-      {user !== null && <AccountBar email={user.email} />}
-        <div className="masthead">
-          <div className="masthead-title">
-            <img className="masthead-logo" src="/favicon-512.png?v=2" alt="" width="56" height="56" />
-            <div>
-              <h1>The Job Journal</h1>
-              <p className="tagline">One application at a time.</p>
+    <GuestContext.Provider value={isGuest}>
+      <div className="sheet">
+        {user !== null && <AccountBar email={user.email} />}
+          <div className="masthead">
+            <div className="masthead-title">
+              <img className="masthead-logo" src="/favicon-512.png?v=2" alt="" width="56" height="56" />
+              <div>
+                <h1>The Job Journal</h1>
+                <p className="tagline">One application at a time.</p>
+              </div>
             </div>
+
+            <svg
+              className="masthead-art"
+              aria-hidden="true"
+              width="200"
+              height="120"
+              viewBox="0 0 200 120"
+            >
+              <path className="art-page" d="M28 34 L102 42 L102 104 L28 96 Z" />
+              <path className="art-page" d="M102 42 L176 34 L176 96 L102 104 Z" />
+              <path
+                className="art-lines"
+                d="M40 52 L90 57 M40 64 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
+              />
+              <g transform="rotate(32 150 40)">
+                <rect className="art-pen" x="144" y="2" width="10" height="56" rx="2" />
+                <path d="M144 58 L149 72 L154 58" />
+              </g>
+              <g className="art-stamp" transform="rotate(-12 42 30)">
+                <circle cx="42" cy="30" r="25" />
+                <circle cx="42" cy="30" r="21" strokeWidth="1" />
+                <text className="art-stamp-text" x="42" y="28" textAnchor="middle">JOB</text>
+                <text className="art-stamp-text" x="42" y="39" textAnchor="middle">LOG</text>
+              </g>
+            </svg>
           </div>
 
-          <svg
-            className="masthead-art"
-            aria-hidden="true"
-            width="200"
-            height="120"
-            viewBox="0 0 200 120"
-          >
-            <path className="art-page" d="M28 34 L102 42 L102 104 L28 96 Z" />
-            <path className="art-page" d="M102 42 L176 34 L176 96 L102 104 Z" />
-            <path
-              className="art-lines"
-              d="M40 52 L90 57 M40 64 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
-            />
-            <g transform="rotate(32 150 40)">
-              <rect className="art-pen" x="144" y="2" width="10" height="56" rx="2" />
-              <path d="M144 58 L149 72 L154 58" />
-            </g>
-            <g className="art-stamp" transform="rotate(-12 42 30)">
-              <circle cx="42" cy="30" r="25" />
-              <circle cx="42" cy="30" r="21" strokeWidth="1" />
-              <text className="art-stamp-text" x="42" y="28" textAnchor="middle">JOB</text>
-              <text className="art-stamp-text" x="42" y="39" textAnchor="middle">LOG</text>
-            </g>
-          </svg>
-        </div>
-
-        {body}
-    </div>
+          {body}
+      </div>
+    </GuestContext.Provider>
   )
 }

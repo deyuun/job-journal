@@ -1,7 +1,81 @@
-/* Sign in: a paper card, built on the form card from forms.css */
+/* Sign in: a page from a visitor register, with a margin line and faint rules */
 .auth-card {
-  max-width: 460px;
-  margin: 8px auto 0 auto;
+  position: relative;
+  padding: 24px 30px 0 64px;
+  border: 1px solid var(--ink-soft);
+  background-color: var(--paper-light);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 46px,
+      color-mix(in srgb, var(--rust) 45%, transparent) 46px,
+      color-mix(in srgb, var(--rust) 45%, transparent) 47px,
+      transparent 47px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      color-mix(in srgb, var(--pine) 14%, transparent) 31px,
+      color-mix(in srgb, var(--pine) 14%, transparent) 32px
+    );
+  box-shadow: 0 12px 22px -16px rgba(0, 0, 0, 0.5);
+}
+
+.register-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px dotted var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.register-title {
+  margin: 0 0 6px;
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.register-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0 22px;
+}
+
+/* The tear-off part at the bottom */
+.register-stub {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 0 -30px 0 -64px;
+  padding: 18px 30px 20px 64px;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.stub-question {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.stub-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .auth-note {
@@ -107,4 +181,252 @@
 .account-bar .link-button {
   margin-right: 0;
   font-size: 11px;
+}
+
+.guest-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 14px;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.guest-note {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.insights-locked {
+  position: relative;
+  min-height: 430px;
+  margin-top: 8px;
+}
+
+/* The page behind, with its content blacked out */
+.locked-redacted {
+  padding: 18px 6px;
+}
+
+.redacted-section {
+  margin-bottom: 28px;
+}
+
+.locked-preview-label {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.redacted-bar {
+  display: block;
+  height: 16px;
+  margin-bottom: 8px;
+  background: var(--ink);
+}
+
+/* The note, pinned on at a slight angle and off to one side */
+.locked-note {
+  position: absolute;
+  top: 64px;
+  right: 3%;
+  width: min(420px, 90%);
+  padding: 30px 26px 24px;
+  background: var(--paper-light);
+  border: 1px solid currentColor;
+  text-align: left;
+  transform: rotate(-1.2deg);
+}
+
+.locked-note::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 22px;
+  width: 84px;
+  height: 22px;
+  background: var(--rust);
+  opacity: 0.28;
+  transform: rotate(-6deg);
+}
+
+.locked-note h2 {
+  margin: 0 0 10px;
+  padding-right: 56px;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.locked-note p {
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.locked-seal {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 46px;
+  height: 46px;
+  color: var(--rust);
+  transform: rotate(-8deg);
+}
+
+.locked-seal.shaking {
+  animation: lock-shake 0.7s ease-in-out 1;
+}
+
+@keyframes lock-shake {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateX(0);
+  }
+  10% {
+    transform: rotate(-14deg) translateX(-3px);
+  }
+  20% {
+    transform: rotate(-2deg) translateX(3px);
+  }
+  30% {
+    transform: rotate(-14deg) translateX(-3px);
+  }
+  40% {
+    transform: rotate(-2deg) translateX(3px);
+  }
+  50% {
+    transform: rotate(-12deg) translateX(-2px);
+  }
+  60% {
+    transform: rotate(-4deg) translateX(2px);
+  }
+  70% {
+    transform: rotate(-10deg) translateX(-1px);
+  }
+  80% {
+    transform: rotate(-6deg) translateX(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locked-seal.shaking {
+    animation: none;
+  }
+}
+
+.guest-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 6px 0 6px 12px;
+  border-left: 3px solid var(--rust);
+  font-size: 0.9rem;
+}
+
+.guest-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.guest-label {
+  margin-right: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.guest-banner .guest-link {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.import-card {
+  position: relative;
+  margin-top: 28px;
+  padding: 30px 28px 26px;
+  border: 2px solid currentColor;
+  box-shadow: 6px 6px 0 currentColor;
+}
+
+.import-card h2 {
+  margin: 0 0 10px;
+  font-family: inherit;
+  font-size: 1.5rem;
+}
+
+.import-text {
+  margin: 0 0 18px;
+  max-width: 46ch;
+  line-height: 1.5;
+}
+
+.import-stamp {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+}
+
+.import-squares {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.import-square {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.import-actions .guest-link {
+  display: inline;
+  margin: 0;
+}
+
+.import-reminder {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.import-reminder .guest-link {
+  display: inline;
+  margin: 0;
+  font-style: normal;
+}
+
+.import-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--rust);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.import-notice p {
+  margin: 0;
+  flex: 1;
+}
+
+.import-notice .guest-link {
+  display: inline;
+  margin: 0;
+  flex-shrink: 0;
 }

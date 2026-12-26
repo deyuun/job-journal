@@ -176,3 +176,61 @@
   box-shadow: 0 0 0 1px var(--pine);
 }
 
+/* Empty records: the same month heading and rows, with nothing filled in */
+.empty-records .month-row {
+  cursor: default;
+}
+
+.ghost-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ghost-bar {
+  width: 6px;
+  height: 24px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.ghost-plus {
+  width: 12px;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* A blank to fill in, like a line on a printed form */
+.ghost-blank {
+  height: 14px;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.ghost-company {
+  flex: 0 0 150px;
+}
+
+.ghost-role {
+  flex: 1;
+}
+
+.ghost-platform {
+  flex: 0 0 100px;
+}
+
+.ghost-date {
+  flex: 0 0 48px;
+}
+
+.empty-text {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+}
+
+.empty-text .guest-link {
+  display: inline;
+  margin: 0;
+  color: var(--ink);
+}
