@@ -98,7 +98,7 @@ export default function App() {
   } else {
     body = (
       <div>
-        {isGuest && <GuestBanner onSignIn={leaveGuest} />}
+        {isGuest && <GuestBanner onSignIn={leaveGuest} showSignIn={page !== "dashboard"} />}
         {user !== null && guestCount > 0 && importSkipped && (
           <p className="import-reminder">
             {guestCount} guest {waitingWord} waiting in this browser.{" "}
@@ -120,7 +120,7 @@ export default function App() {
             </button>
           </div>
         )}
-        
+
         <nav className="nav-tabs">
           <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
           <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>

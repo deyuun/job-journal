@@ -1,17 +1,20 @@
 type GuestBannerProps = {
   onSignIn: () => void;
+  showSignIn: boolean;
 };
 
-export function GuestBanner({ onSignIn }: GuestBannerProps) {
+export function GuestBanner({ onSignIn, showSignIn }: GuestBannerProps) {
   return (
     <div className="guest-banner">
       <span className="guest-stamp">GUEST</span>
       <p>
         Entries stay in this browser, up to 5. Sign in to keep them anywhere.
       </p>
-      <button type="button" className="guest-link" onClick={onSignIn}>
-        Sign in
-      </button>
+      {showSignIn && (
+        <button type="button" className="guest-link" onClick={onSignIn}>
+          Sign in
+        </button>
+      )}
     </div>
   );
 }
