@@ -6,8 +6,8 @@ type GuestBannerProps = {
 export function GuestBanner({ onSignIn, showSignIn }: GuestBannerProps) {
   return (
     <div className="guest-banner">
-      <span className="guest-stamp">GUEST</span>
       <p>
+        <span className="guest-label">Guest</span>
         Entries stay in this browser, up to 5. Sign in to keep them anywhere.
       </p>
       {showSignIn && (

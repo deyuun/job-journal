@@ -319,8 +319,10 @@
 .guest-banner {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   margin-bottom: 16px;
+  padding: 6px 0 6px 12px;
+  border-left: 3px solid var(--rust);
   font-size: 0.9rem;
 }
 
@@ -329,23 +331,18 @@
   flex: 1;
 }
 
-.guest-stamp {
-  display: inline-block;
-  flex-shrink: 0;
-  padding: 3px 10px 2px;
-  color: var(--rust);
-  border: 2px solid var(--rust);
-  outline: 1px solid var(--rust);
-  outline-offset: 2px;
-  border-radius: 3px;
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+.guest-label {
+  margin-right: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transform: rotate(-5deg);
-  opacity: 0.85;
-  mix-blend-mode: multiply;
+  color: var(--rust);
+}
+
+.guest-banner .guest-link {
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 .import-card {
