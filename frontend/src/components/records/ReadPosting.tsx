@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Application, rereadPosting } from '../../api';
+import { GuestContext } from '../../lib/guestContext';
 
 type Props = {
   app: Application;
@@ -7,6 +8,11 @@ type Props = {
 };
 
 export default function ReadPosting({ app, onChanged }: Props) {
+  const isGuest = useContext(GuestContext);
+  if (isGuest) {
+    return <p className='guest-note'>Sign in to have your posting read.</p>
+  }
+  
   const linkButtonStyle: React.CSSProperties = {
     background: 'transparent',
     border: 'none',

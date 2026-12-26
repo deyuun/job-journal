@@ -12,6 +12,7 @@ import SignInCard from "./components/auth/SignInCard";
 import { useCurrentUser } from "./hooks/useCurrentUser";
 import { isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
 import { GuestContext } from "./lib/guestContext";
+import { InsightsLocked } from "./components/insights/InsightsLocked";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -57,7 +58,8 @@ export default function App() {
 
         {page === "add" && <AddApplication />}
         {page === "list" && <ApplicationsList />}
-        {page === "dashboard" && <Dashboard />}
+        {page === "dashboard" && isGuest && <InsightsLocked onSignIn={leaveGuest} />}
+        {page === "dashboard" && isGuest === false && <Dashboard />}
       </div>
     );
   }

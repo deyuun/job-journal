@@ -119,3 +119,33 @@
   cursor: pointer;
   font: inherit;
 }
+
+.guest-note,
+.locked-caption {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.insights-locked {
+  border: 1px dashed currentColor;
+  padding: 24px;
+  text-align: center;
+}
+
+.locked-sample {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 4px;
+}
+
+.sample-square {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  opacity: 0.5;
+}
+
+.sample-square.filled {
+  background: currentColor;
+}
