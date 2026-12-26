@@ -233,3 +233,15 @@
   display: inline;
   margin: 0;
 }
+
+.import-reminder {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.import-reminder .guest-link {
+  display: inline;
+  margin: 0;
+  font-style: normal;
+}

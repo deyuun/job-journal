@@ -59,6 +59,12 @@ export default function App() {
 
   // What goes under the masthead depends on whether someone is signed in
   let body = null;
+
+  let waitingWord = "entries";
+  if (guestCount === 1) {
+    waitingWord = "entry";
+  }
+
   if (loading) {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
   } else if (user === null && guestMode === false) {
@@ -79,6 +85,14 @@ export default function App() {
     body = (
       <div>
         {isGuest && <GuestBanner onSignIn={leaveGuest} />}
+        {user !== null && guestCount > 0 && importSkipped && (
+          <p className="import-reminder">
+            {guestCount} guest {waitingWord} waiting in this browser.{" "}
+            <button type="button" className="guest-link" onClick={() => setImportSkipped(false)}>
+              Add them to your account
+            </button>
+          </p>
+        )}
         <nav className="nav-tabs">
           <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
           <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>
@@ -92,7 +106,7 @@ export default function App() {
       </div>
     );
   }
-  
+
   return (
     <GuestContext.Provider value={isGuest}>
       <div className="sheet">
