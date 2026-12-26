@@ -19,6 +19,12 @@ export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
   const [error, setError] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(0);
 
+  const todayLabel = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
   // Counts the wait down, one second at a time
   useEffect(() => {
     if (secondsLeft === 0) {
@@ -104,96 +110,55 @@ export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
       sendLabel = "Sending...";
     }
 
+    // The tear-off stub changes wording when the person came from guest mode
+    let stubQuestion = "Just looking?";
+    let stubLabel = "Try it without an account";
+    let stubAction = onTryGuest;
+    if (onCancel !== undefined) {
+      stubQuestion = "Changed your mind?";
+      stubLabel = "Back to my guest entries";
+      stubAction = onCancel;
+    }
+
     return (
       <div className="intake auth-card">
-        <p className="section-label">Sign the register</p>
+        <div className="register-head">
+          <span>Account</span>
+          <span>{todayLabel}</span>
+        </div>
+
+        <h2 className="register-title">Sign in</h2>
         <p className="auth-note">No password to remember. We'll email you a 6-digit code.</p>
 
         <form onSubmit={handleEmailSubmit}>
-          <div className="field" style={{ marginBottom: 22 }}>
+          <div className="field">
             <label>Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="name@example.com"
               aria-label="Email"
             />
           </div>
 
           {error !== "" && <p className="auth-error">{error}</p>}
 
-          <button className="file-btn auth-submit" type="submit" disabled={busy}>
-            {sendLabel}
-          </button>
+          <div className="register-actions">
+            <button className="file-btn" type="submit" disabled={busy}>
+              {sendLabel}
+            </button>
+          </div>
         </form>
-        
-        {onCancel === undefined && (
-          <div className="auth-guest">
-            <p className="auth-or"><span>or</span></p>
-            <button type="button" className="auth-guest-btn" onClick={onTryGuest} disabled={busy}>
-              Try it without an account
-            </button>
-            <p className="auth-guest-note">
-              File up to 5 entries in this browser. Sign in any time to keep them.
-            </p>
-          </div>
-        )}
 
-        {onCancel !== undefined && (
-          <div className="auth-guest">
-            <p className="auth-or"><span>or</span></p>
-            <button type="button" className="auth-guest-btn" onClick={onCancel} disabled={busy}>
-              Cancel, back to my guest entries
-            </button>
-          </div>
-        )}
+        <div className="register-stub">
+          <span className="stub-question">{stubQuestion}</span>
+          <button type="button" className="stub-link" onClick={stubAction} disabled={busy}>
+            {stubLabel}
+          </button>
+        </div>
       </div>
     );
   }
-
-  let resendLabel = "send a new code";
-  if (secondsLeft > 0) {
-    resendLabel = `send a new code in ${secondsLeft}s`;
-  }
-
-  let resendDisabled = false;
-  if (busy || secondsLeft > 0) {
-    resendDisabled = true;
-  }
-
-  // In development the code is printed in the backend terminal
-  let devHint = "";
-  if (import.meta.env.DEV) {
-    devHint = "Development: the code is printed in the backend terminal.";
-  }
-
-  return (
-    <div className="intake auth-card">
-      <p className="section-label">Check your inbox</p>
-      <p className="auth-note">
-        We sent a 6-digit code to <span className="auth-email">{email}</span>. It lasts 5 minutes.
-      </p>
-
-      <CodeBoxes value={code} onChange={handleCodeChange} disabled={busy} />
-
-      {devHint !== "" && <p className="auth-hint">{devHint}</p>}
-      {error !== "" && <p className="auth-error">{error}</p>}
-
-      <div className="auth-links">
-        <button className="link-button" onClick={sendCode} disabled={resendDisabled}>
-          {resendLabel}
-        </button>
-        <button className="link-button" onClick={changeEmail}>
-          use a different email
-        </button>
-        {onCancel !== undefined && (
-          <button className="link-button" onClick={onCancel}>
-            cancel
-          </button>
-        )}
-      </div>
-    </div>
-  );
 }
