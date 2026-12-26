@@ -13,6 +13,7 @@ import { useCurrentUser } from "./hooks/useCurrentUser";
 import { isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
 import { GuestContext } from "./lib/guestContext";
 import { InsightsLocked } from "./components/insights/InsightsLocked";
+import { GuestBanner } from "./components/auth/GuestBanner";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -50,6 +51,7 @@ export default function App() {
   } else {
     body = (
       <div>
+        {isGuest && <GuestBanner onSignIn={leaveGuest} />}
         <nav className="nav-tabs">
           <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
           <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>

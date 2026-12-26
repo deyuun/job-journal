@@ -149,3 +149,35 @@
 .sample-square.filled {
   background: currentColor;
 }
+
+.guest-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.guest-banner p {
+  margin: 0;
+  flex: 1;
+}
+
+.guest-stamp {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 3px 10px 2px;
+  color: var(--rust);
+  border: 2px solid var(--rust);
+  outline: 1px solid var(--rust);
+  outline-offset: 2px;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
