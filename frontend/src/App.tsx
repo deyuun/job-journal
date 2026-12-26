@@ -10,19 +10,20 @@ import Dashboard from "./pages/Dashboard";
 import AccountBar from "./components/auth/AccountBar";
 import SignInCard from "./components/auth/SignInCard";
 import { useCurrentUser } from "./hooks/useCurrentUser";
-import { isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
+import { countGuestEntries, isGuestMode, startGuestMode, stopGuestMode } from "./lib/guestStore";
 import { GuestContext } from "./lib/guestContext";
 import { InsightsLocked } from "./components/insights/InsightsLocked";
 import { GuestBanner } from "./components/auth/GuestBanner";
+import { ImportCard } from "./components/auth/ImportCard";
 
 type Page = "add" | "list" | "dashboard";
 
 export default function App() {
   const [page, setPage] = useState<Page>("add");
-
   const { user, loading } = useCurrentUser();
   const [guestMode, setGuestMode] = useState(isGuestMode());
   const isGuest = user === null && guestMode;
+  const [guestCount, setGuestCount] = useState(countGuestEntries());
 
   useEffect(() => {
     if (user !== null) {
@@ -48,6 +49,8 @@ export default function App() {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
   } else if (user === null && guestMode === false) {
     body = <SignInCard onTryGuest={tryAsGuest} />;
+  } else if (user !== null && guestCount > 0) {
+    body = <ImportCard count={guestCount} onDone={() => setGuestCount(0)} />;
   } else {
     body = (
       <div>

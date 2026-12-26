@@ -181,3 +181,15 @@
   opacity: 0.85;
   mix-blend-mode: multiply;
 }
+
+.import-card {
+  border: 1px dashed currentColor;
+  padding: 24px;
+}
+
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
