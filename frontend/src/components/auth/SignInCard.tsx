@@ -124,20 +124,31 @@ export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
 
           {error !== "" && <p className="auth-error">{error}</p>}
 
-          <button className="file-btn" type="submit" disabled={busy}>
+          <button className="file-btn auth-submit" type="submit" disabled={busy}>
             {sendLabel}
           </button>
-          {onCancel === undefined && (
-            <button type="button" className="guest-link" onClick={onTryGuest} disabled={busy}>
+        </form>
+        
+        {onCancel === undefined && (
+          <div className="auth-guest">
+            <p className="auth-or"><span>or</span></p>
+            <button type="button" className="auth-guest-btn" onClick={onTryGuest} disabled={busy}>
               Try it without an account
             </button>
-          )}
-          {onCancel !== undefined && (
-            <button type="button" className="guest-link" onClick={onCancel} disabled={busy}>
+            <p className="auth-guest-note">
+              File up to 5 entries in this browser. Sign in any time to keep them.
+            </p>
+          </div>
+        )}
+
+        {onCancel !== undefined && (
+          <div className="auth-guest">
+            <p className="auth-or"><span>or</span></p>
+            <button type="button" className="auth-guest-btn" onClick={onCancel} disabled={busy}>
               Cancel, back to my guest entries
             </button>
-          )}
-        </form>
+          </div>
+        )}
       </div>
     );
   }
