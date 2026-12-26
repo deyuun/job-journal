@@ -127,7 +127,9 @@ export default function App() {
           <a className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>insights</a>
         </nav>
 
-        {page === "add" && <AddApplication />}
+        <div hidden={page !== "add"}>
+          <AddApplication />
+        </div>
         {page === "list" && <ApplicationsList />}
         {page === "dashboard" && isGuest && <InsightsLocked onSignIn={leaveGuest} />}
         {page === "dashboard" && isGuest === false && <Dashboard />}
