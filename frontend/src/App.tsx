@@ -26,6 +26,7 @@ export default function App() {
   const [guestCount, setGuestCount] = useState(countGuestEntries());
   const [fromGuest, setFromGuest] = useState(false);
   const [importSkipped, setImportSkipped] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
 
   useEffect(() => {
     if (user !== null) {
@@ -57,12 +58,25 @@ export default function App() {
     setGuestMode(true);
   }
 
+  function finishImport(imported: boolean) {
+    if (imported) {
+      setImportedCount(guestCount);
+      setPage("list");
+    }
+    setGuestCount(0);
+  }
+
   // What goes under the masthead depends on whether someone is signed in
   let body = null;
 
   let waitingWord = "entries";
   if (guestCount === 1) {
     waitingWord = "entry";
+  }
+
+  let importedWord = "entries were";
+  if (importedCount === 1) {
+    importedWord = "entry was";
   }
 
   if (loading) {
@@ -77,7 +91,7 @@ export default function App() {
     body = (
       <ImportCard
         count={guestCount}
-        onDone={() => setGuestCount(0)}
+        onDone={finishImport}
         onLater={() => setImportSkipped(true)}
       />
     );
@@ -93,6 +107,20 @@ export default function App() {
             </button>
           </p>
         )}
+
+        {user !== null && importedCount > 0 && (
+          <div className="import-notice">
+            <p>
+              {importedCount} guest {importedWord} added to your account. Their postings
+              haven't been read yet, so Insights will look thin until they are. Open each
+              entry below and press Read posting.
+            </p>
+            <button type="button" className="guest-link" onClick={() => setImportedCount(0)}>
+              Got it
+            </button>
+          </div>
+        )}
+        
         <nav className="nav-tabs">
           <a className={page === "add" ? "active" : ""} onClick={() => setPage("add")}>new entry</a>
           <a className={page === "list" ? "active" : ""} onClick={() => setPage("list")}>records</a>

@@ -5,7 +5,7 @@ import { countGuestEntries } from "../../lib/guestStore";
 
 type ImportCardProps = {
   count: number;
-  onDone: () => void;
+  onDone: (imported: boolean) => void;
   onLater: () => void;
 };
 
@@ -20,7 +20,7 @@ export function ImportCard({ count, onDone, onLater }: ImportCardProps) {
     const ok = await importApplications(loadGuestEntries());
     if (ok) {
       clearGuestEntries();
-      onDone();
+      onDone(true);
     } else {
       setError("That did not work. Your entries are still safe in this browser. Try again.");
       setBusy(false);
@@ -29,7 +29,7 @@ export function ImportCard({ count, onDone, onLater }: ImportCardProps) {
 
   function discardThem() {
     clearGuestEntries();
-    onDone();
+    onDone(false);
   }
 
   let word = "entries";
