@@ -138,7 +138,7 @@ export default function App() {
         <div hidden={page !== "add"}>
           <AddApplication />
         </div>
-        {page === "list" && <ApplicationsList />}
+        {page === "list" && <ApplicationsList onAdd={() => setPage("add")} />}
         {page === "dashboard" && isGuest && <InsightsLocked onSignIn={leaveGuest} />}
         {page === "dashboard" && isGuest === false && <Dashboard />}
       </div>
