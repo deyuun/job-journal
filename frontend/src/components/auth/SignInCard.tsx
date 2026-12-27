@@ -161,4 +161,53 @@ export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
       </div>
     );
   }
+
+  let resendLabel = "send a new code";
+  if (secondsLeft > 0) {
+    resendLabel = `send a new code in ${secondsLeft}s`;
+  }
+
+  let resendDisabled = false;
+  if (busy || secondsLeft > 0) {
+    resendDisabled = true;
+  }
+
+  // In development the code is printed in the backend terminal
+  let devHint = "";
+  if (import.meta.env.DEV) {
+    devHint = "Development: the code is printed in the backend terminal";
+  }
+
+  return (
+    <div className="intake auth-card">
+      <div className="register-head">
+        <span>Account</span>
+        <span>{todayLabel}</span>
+      </div>
+
+      <h2 className="register-title">Check your inbox</h2>
+      <p className="auth-note">
+        We sent a 6-digit code to <span className="auth-email">{email}</span>. It lasts 5 minutes.
+      </p>
+
+      <CodeBoxes value={code} onChange={handleCodeChange} disabled={busy} />
+
+      {devHint !== "" && <p className="auth-hint">{devHint}</p>}
+      {error !== "" && <p className="auth-error">{error}</p>}
+
+      <div className="register-stub">
+        <button type="button" className="stub-link" onClick={sendCode} disabled={resendDisabled}>
+          {resendLabel}
+        </button>
+        <button type="button" className="stub-link" onClick={changeEmail} disabled={busy}>
+          use a different email
+        </button>
+        {onCancel !== undefined && (
+          <button type="button" className="stub-link" onClick={onCancel} disabled={busy}>
+            cancel
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
