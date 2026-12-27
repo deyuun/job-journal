@@ -42,6 +42,11 @@ function saveSummary(userId: string, entry: CachedSummary) {
   }
 }
 
+// Forgets this person's saved summary, for when their account is deleted
+export function forgetSummary(userId: string) {
+  cachedSummaries.delete(userId);
+}
+
 // Counts what happened in the last 7 days to this person's applications
 // The AI never sees anything else
 async function collectWeekFacts(userId: string): Promise<WeekFacts> {

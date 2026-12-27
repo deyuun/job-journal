@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { database } from "../db/index.js";
 import { applications, jobRequirements, notes, stageEvents } from "../db/schema.js";
+import { forgetSummary } from "./summary.js";
 
 // Removes every application this person filed, and everything that belongs to
 // them. The children go first, because the database won't delete a row that
@@ -22,4 +23,7 @@ export async function deleteAccountData(userId: string): Promise<void> {
 
     await transaction.delete(applications).where(eq(applications.userId, userId));
   });
+
+  // Only once everything is really gone
+  forgetSummary(userId);
 }
