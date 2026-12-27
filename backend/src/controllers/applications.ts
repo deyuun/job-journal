@@ -18,6 +18,7 @@ import {
   updateStageSchema,
 } from "../validators/schemas.js";
 import { currentUserId } from "../middleware/requireUser.js";
+import { takeAiTurn } from "../services/aiLimits.js";
 
 // POST /applications
 export async function handleCreate(req: Request, res: Response) {
@@ -179,6 +180,12 @@ export async function handleDelete(req: Request, res: Response) {
 export async function handleReread(req: Request, res: Response) {
   const userId = currentUserId(res);
   const id = Number(req.params.id);
+
+  if (takeAiTurn(userId) === false) {
+    return res.status(429).json({
+      error: "That's a lot of readings for one hour. Try again later.",
+    });
+  }
 
   const result = await rereadApplication(id, userId);
 
