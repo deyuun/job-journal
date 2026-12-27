@@ -38,4 +38,18 @@ export const auth = betterAuth({
       },
     }),
   ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      "/email-otp/send-verification-otp": { 
+        window: 60, max: 3 
+      },
+      "/sign-in/email-otp": { 
+        window: 60, max: 5 
+      },
+    },
+  },
+  
 });
