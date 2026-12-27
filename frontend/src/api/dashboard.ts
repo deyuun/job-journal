@@ -1,4 +1,4 @@
-import { apiFetch, BASE_URL } from "./client";
+import { apiFetch, BASE_URL, errorMessage } from "./client";
 
 export type DashboardData = {
   funnel: { stage: string; count: number}[];
@@ -70,11 +70,19 @@ export async function getSummary(): Promise<WeeklySummary> {
 }
 
 export async function writeSummary(): Promise<WeeklySummary> {
-  const res = await apiFetch(`${BASE_URL}/dashboard/summary`, {
-    method: "POST",
-  });
-  if (!res.ok) {
-    throw new Error("Failed to write the summary");
+  let res: Response;
+  try {
+    res = await apiFetch(`${BASE_URL}/dashboard/summary`, {
+      method: "POST",
+    });
+  } catch {
+    throw new Error("Couldn't reach the server. Try again in a minute.");
   }
+
+  if (!res.ok) {
+    const message = await errorMessage(res, "Couldn't write the summary. Try again in a minute.");
+    throw new Error(message);
+  }
+
   return res.json();
 }

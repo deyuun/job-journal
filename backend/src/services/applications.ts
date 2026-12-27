@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { database } from "../db/index.js";
 import { applications, jobRequirements, notes, stageEvents } from "../db/schema.js";
 import { extractPosting, type ExtractedPosting } from "./llmExtract.js";
@@ -16,6 +16,22 @@ export type NewApplication = {
 };
 
 type ImportEntry = z.infer<typeof guestEntrySchema>;
+
+// A backstop far above what anyone files by hand
+export const MAX_APPLICATIONS = 5000;
+
+export async function countApplications(userId: string): Promise<number> {
+  const [row] = await database
+    .select({ total: count() })
+    .from(applications)
+    .where(eq(applications.userId, userId));
+
+  if (!row) {
+    return 0;
+  }
+
+  return row.total;
+}
 
 export async function importApplications(entries: ImportEntry[], userId: string): Promise<number> {
   await database.transaction(async (transaction) => {
@@ -68,9 +84,14 @@ export async function importApplications(entries: ImportEntry[], userId: string)
   return entries.length;
 }
 
-// Saves an application for this person, logs its first stage, and has the AI
-// read the posting. Returns null if the application couldn't be saved
-export async function createApplication(input: NewApplication, userId: string) {
+// Saves an application for this person and logs its first stage. When
+// readWithAi is true, the AI also reads the posting. Returns null if the
+// application couldn't be saved
+export async function createApplication(
+  input: NewApplication,
+  userId: string,
+  readWithAi: boolean,
+) {
   const [newApp] = await database
     .insert(applications)
     .values({
@@ -93,6 +114,11 @@ export async function createApplication(input: NewApplication, userId: string) {
     applicationId: newApp.id,
     stage: "applied",
   });
+
+  // Over the AI limit the entry is saved, it just isn't read for now
+  if (readWithAi === false) {
+    return newApp;
+  }
 
   // The AI reads the posting. It's wrapped in try/catch so a flaky free-tier
   // API failure doesn't stop the application itself from saving

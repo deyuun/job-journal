@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { currentUserId } from "../middleware/requireUser.js";
 import { getDashboardNumbers, getResponses, type Period } from "../services/dashboard.js";
 import { getSavedSummary, writeSummary } from "../services/summary.js";
+import { takeAiTurn } from "../services/aiLimit.js";
 
 // GET /dashboard
 export async function showDashboard(_req: Request, res: Response) {
@@ -36,6 +37,12 @@ export function showSummary(_req: Request, res: Response) {
 // POST /dashboard/summary: writes this person's summary for the week
 export async function createSummary(_req: Request, res: Response) {
   const userId = currentUserId(res);
+
+  if (takeAiTurn(userId) === false) {
+    return res.status(429).json({
+      error: "That's a lot of summaries for one hour. Try again later.",
+    });
+  }
 
   const result = await writeSummary(userId);
 

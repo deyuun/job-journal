@@ -4,6 +4,7 @@ import { database } from "./db/index.js";
 import { emailOTP } from "better-auth/plugins";
 import { sendLoginCode } from "./services/email.js";
 import * as schema from "./db/schema.js";
+import { deleteAccountData } from "./services/account.js";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -38,4 +39,32 @@ export const auth = betterAuth({
       },
     }),
   ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      "/email-otp/send-verification-otp": { 
+        window: 60, max: 3 
+      },
+      "/sign-in/email-otp": { 
+        window: 60, max: 5 
+      },
+    },
+  },
+  session: {
+    // 30 days, and it renews when the person is active (checked once a day)
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // Runs before the account is removed, so nothing is left behind
+      beforeDelete: async (user) => {
+        await deleteAccountData(user.id);
+      },
+    },
+  },
+  
 });

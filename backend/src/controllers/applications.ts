@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import {
+  countApplications,
   createApplication,
   deleteApplication,
   importApplications,
   listApplications,
+  MAX_APPLICATIONS,
   rereadApplication,
   setDate,
   setDetails,
@@ -18,6 +20,8 @@ import {
   updateStageSchema,
 } from "../validators/schemas.js";
 import { currentUserId } from "../middleware/requireUser.js";
+import { takeAiTurn } from "../services/aiLimit.js";
+import { takeImport, takeNewApplication } from "../services/writeLimits.js";
 
 // POST /applications
 export async function handleCreate(req: Request, res: Response) {
@@ -41,9 +45,26 @@ export async function handleCreate(req: Request, res: Response) {
     jobType = parsed.data.jobType;
   }
 
+  if (takeNewApplication(userId) === false) {
+    return res.status(429).json({
+      error: "That's a lot of new entries for one hour. Try again later.",
+    });
+  }
+
+  const total = await countApplications(userId);
+  if (total >= MAX_APPLICATIONS) {
+    return res.status(403).json({
+      error: "This account has reached its limit of 5,000 applications.",
+    });
+  }
+
+  // Over the AI limit still saves the entry, just without the AI reading
+  const readWithAi = takeAiTurn(userId);
+
   const newApp = await createApplication(
     { company, role, jobDescription, platform, jobUrl, jobType },
     userId,
+    readWithAi
   );
 
   if (newApp === null) {
@@ -180,6 +201,12 @@ export async function handleReread(req: Request, res: Response) {
   const userId = currentUserId(res);
   const id = Number(req.params.id);
 
+  if (takeAiTurn(userId) === false) {
+    return res.status(429).json({
+      error: "That's a lot of readings for one hour. Try again later.",
+    });
+  }
+
   const result = await rereadApplication(id, userId);
 
   if (result.status === "not-found") {
@@ -202,13 +229,31 @@ export async function handleReread(req: Request, res: Response) {
 
 export async function importApplicationsController(req: Request, res: Response) {
   const parsed = importSchema.safeParse(req.body);
+  const userId = currentUserId(res);
+
   if (parsed.success === false) {
     res.status(400).json({ 
       error: "Those entries could not be imported." 
     });
     return;
   }
-  const count = await importApplications(parsed.data.entries, currentUserId(res));
+
+  if (takeImport(userId) === false) {
+    res.status(429).json({
+      error: "Too many imports. Try again later.",
+    });
+    return;
+  }
+
+  const total = await countApplications(userId);
+  if (total + parsed.data.entries.length > MAX_APPLICATIONS) {
+    res.status(403).json({
+      error: "This account has reached its limit of 5,000 applications.",
+    });
+    return;
+  }
+
+  const count = await importApplications(parsed.data.entries, userId);
   res.status(201).json({ 
     imported: count 
   });

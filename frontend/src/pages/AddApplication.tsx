@@ -31,7 +31,7 @@ export default function AddApplication() {
     const link = jobUrl.trim();
 
     if (link !== "" && !link.startsWith("http://") && !link.startsWith("https://")) {
-      setError("The link needs to starts with http:// or https://");
+      setError("The link needs to start with http:// or https://");
       return
     }
 
@@ -84,8 +84,12 @@ export default function AddApplication() {
       setJobType("");
       setJobUrl("");
       setJobDescription("");
-    } catch {
-      setError("Couldn't save that. Check the backend is running.");
+    } catch (problem) {
+      let message = "Couldn't save that. Try again in a minute.";
+      if (problem instanceof Error) {
+        message = problem.message;
+      }
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -151,6 +155,7 @@ export default function AddApplication() {
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the listing as written"
+            maxLength={20000}
           />
         </div>
         <p className="form-note">
