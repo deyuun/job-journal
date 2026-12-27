@@ -10,4 +10,4 @@ const MAX_CALLS = 30;
 const recentCalls = new Map<string, number[]>();
 
 // 30 AI calls an hour for each person
-export const takeAiTurn = makeLimiter(60 * 60 * 1000, 30)
+export const takeAiTurn = makeLimiter(WINDOW_MS, MAX_CALLS);
