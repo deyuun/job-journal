@@ -15,19 +15,47 @@ import { GuestContext } from "./lib/guestContext";
 import { InsightsLocked } from "./components/insights/InsightsLocked";
 import { GuestBanner } from "./components/auth/GuestBanner";
 import { ImportCard } from "./components/auth/ImportCard";
+import { setSessionEndedHandler } from "./api/client";
 
 type Page = "add" | "list" | "dashboard";
 
 export default function App() {
   const [page, setPage] = useState<Page>("add");
-  const { user, loading } = useCurrentUser();
+  const { user, loading, refetch } = useCurrentUser();
   const [checkedOnce, setCheckedOnce] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
 
   useEffect(() => {
     if (loading === false) {
       setCheckedOnce(true);
     }
   }, [loading]);
+
+  const signedIn = user !== null;
+
+  // While someone is signed in, a refused request means the session ended.
+  // The app asks the server again, and the sign in card takes over
+  useEffect(() => {
+    if (signedIn === false) {
+      return;
+    }
+
+    setSessionEndedHandler(() => {
+      setSessionEnded(true);
+      refetch();
+    });
+
+    return () => {
+      setSessionEndedHandler(null);
+    };
+  }, [signedIn, refetch]);
+
+  // A fresh sign in clears the note
+  useEffect(() => {
+    if (signedIn) {
+      setSessionEnded(false);
+    }
+  }, [signedIn]);
 
   const [guestMode, setGuestMode] = useState(isGuestMode());
   const isGuest = user === null && guestMode;
@@ -74,6 +102,11 @@ export default function App() {
     setGuestCount(0);
   }
 
+  let notice: string | undefined = undefined;
+  if (sessionEnded) {
+    notice = "Your session has expired. Please sign in again to continue.";
+  }
+
   // What goes under the masthead depends on whether someone is signed in
   let body = null;
 
@@ -91,9 +124,9 @@ export default function App() {
     body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
   } else if (user === null && guestMode === false) {
     if (fromGuest) {
-      body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} />;
+      body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} notice={notice} />;
     } else {
-      body = <SignInCard onTryGuest={tryAsGuest} />;
+      body = <SignInCard onTryGuest={tryAsGuest} notice={notice} />;
     }
   } else if (user !== null && guestCount > 0 && importSkipped === false) {
     body = (

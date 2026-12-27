@@ -8,9 +8,10 @@ const RESEND_WAIT = 30;
 type SignInCardProps = {
   onTryGuest: () => void;
   onCancel?: () => void;
+  notice?: string;
 };
 
-export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
+export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardProps)  {
   // "email" asks for the address, "code" asks for the six digits
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -128,6 +129,7 @@ export default function SignInCard({ onTryGuest, onCancel }: SignInCardProps) {
         </div>
 
         <h2 className="register-title">Sign in</h2>
+        {notice !== undefined && <p className="auth-notice">{notice}</p>}
         <p className="auth-note">No password to remember. We'll email you a 6-digit code.</p>
 
         <form onSubmit={handleEmailSubmit}>

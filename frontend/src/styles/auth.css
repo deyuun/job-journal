@@ -539,3 +539,11 @@
   margin: 0;
   padding: 0;
 }
+
+.auth-notice {
+  margin: 0 0 16px;
+  padding-left: 10px;
+  border-left: 3px solid var(--rust);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
