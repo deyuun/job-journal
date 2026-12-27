@@ -82,3 +82,26 @@ export async function signInWithCode(email: string, code: string): Promise<AuthR
 export async function signOutUser(): Promise<void> {
   await authClient.signOut();
 }
+
+// Deletes the signed-in person's account and everything in it
+export async function deleteAccount(): Promise<AuthResult> {
+  try {
+    const { error } = await authClient.deleteUser();
+
+    if (error) {
+      // The server refuses when the sign in is more than about a day old
+      return {
+        ok: false,
+        error:
+          "Couldn't delete the account. Sign out, sign in again, and try once more.",
+      };
+    }
+  } catch {
+    return {
+      ok: false,
+      error: "Couldn't reach the server. Try again in a moment.",
+    };
+  }
+
+  return { ok: true, error: "" };
+}
