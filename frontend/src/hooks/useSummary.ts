@@ -31,8 +31,12 @@ export function useSummary() {
       const result = await writeSummary();
       setSummary(result);
       setUnchanged(result.cached);
-    } catch {
-      setError("Couldn't write the summary. Try again in a minute.");
+    } catch (problem) {
+      let message = "Couldn't write the summary. Try again in a minute.";
+      if (problem instanceof Error) {
+        message = problem.message;
+      }
+      setError(message);
     }
 
     setBusy(false);
