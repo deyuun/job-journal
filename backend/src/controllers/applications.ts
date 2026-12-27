@@ -18,7 +18,7 @@ import {
   updateStageSchema,
 } from "../validators/schemas.js";
 import { currentUserId } from "../middleware/requireUser.js";
-import { takeAiTurn } from "../services/aiLimits.js";
+import { takeAiTurn } from "../services/aiLimit.js";
 
 // POST /applications
 export async function handleCreate(req: Request, res: Response) {

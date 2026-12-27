@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { currentUserId } from "../middleware/requireUser.js";
 import { getDashboardNumbers, getResponses, type Period } from "../services/dashboard.js";
 import { getSavedSummary, writeSummary } from "../services/summary.js";
-import { takeAiTurn } from "../services/aiLimits.js";
+import { takeAiTurn } from "../services/aiLimit.js";
 
 // GET /dashboard
 export async function showDashboard(_req: Request, res: Response) {
