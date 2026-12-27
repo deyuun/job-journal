@@ -430,3 +430,8 @@
   margin: 0;
   flex-shrink: 0;
 }
+
+.import-highlight {
+  color: var(--pine);
+  font-weight: 300;
+}

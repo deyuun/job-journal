@@ -119,9 +119,7 @@ export default function App() {
         {user !== null && importedCount > 0 && (
           <div className="import-notice">
             <p>
-              {importedCount} guest {importedWord} added to your account. Their postings
-              haven't been read yet, so Insights will look thin until they are. Open each
-              entry below and press Read posting.
+              {importedCount} guest {importedWord} added to your account. Read its job posting to get more insights. Open the entry below and press <span className="import-highlight">read posting</span>.
             </p>
             <button type="button" className="guest-link" onClick={() => setImportedCount(0)}>
               Got it
