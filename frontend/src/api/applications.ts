@@ -37,14 +37,21 @@ export async function createApplication(input: {
   jobType: string;
   // requirements: string[]; 
 }): Promise<Application> {
-  const res = await apiFetch(`${BASE_URL}/applications`, {
-    method: "POST",
-    headers: {  "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  let res: Response;
+  try {
+    res = await apiFetch(`${BASE_URL}/applications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    // fetch itself failed: the server is asleep or there's no connection
+    throw new Error("Couldn't reach the server. Try again in a minute.");
+  }
 
   if (!res.ok) {
-    throw new Error("Failed to save application");
+    const message = await errorMessage(res, "Couldn't save the application. Try again in a minute.");
+    throw new Error(message);
   }
 
   return res.json();
