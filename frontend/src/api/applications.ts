@@ -1,5 +1,5 @@
 import { GuestApplication } from "../lib/guestStore";
-import { apiFetch, BASE_URL } from "./client";
+import { apiFetch, BASE_URL, errorMessage } from "./client";
 
 export type Application = {
   id: number;
@@ -115,10 +115,18 @@ export async function updateDetails(id: number, platform: string, jobUrl: string
 
 // Reads a saved posting again, to fill in the degree and years
 export async function rereadPosting(id: number): Promise<void> {
-  const res = await apiFetch(`${BASE_URL}/applications/${id}/reread`, {
-    method: "POST",
-  });
+  let res: Response;
+  try {
+    res = await apiFetch(`${BASE_URL}/applications/${id}/reread`, {
+      method: "POST",
+    });
+  } catch {
+    // fetch itself failed: the server is asleep or there's no connection
+    throw new Error("Couldn't reach the server. Try again in a minute.");
+  }
+
   if (!res.ok) {
-    throw new Error("Failed to read the posting");
+    const message = await errorMessage(res, "Couldn't read the posting. Try again in a minute.");
+    throw new Error(message);
   }
 }

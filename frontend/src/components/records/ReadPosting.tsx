@@ -9,6 +9,9 @@ type Props = {
 
 export default function ReadPosting({ app, onChanged }: Props) {
   const isGuest = useContext(GuestContext);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
   if (isGuest) {
     return <p className='guest-note'>Sign in to have your posting read.</p>
   }
@@ -22,8 +25,7 @@ export default function ReadPosting({ app, onChanged }: Props) {
     fontFamily: 'IBM Plex Mono, monospace',
     marginRight: 8,
   };
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+
 
   async function handleRead() {
     setBusy(true);
@@ -31,8 +33,12 @@ export default function ReadPosting({ app, onChanged }: Props) {
 
     try {
       await rereadPosting(app.id);
-    } catch {
-      setError("Couldn't read the posting. Try again in a minute.");
+    } catch (problem) {
+      let message = "Couldn't read the posting. Try again in a minute.";
+      if (problem instanceof Error) {
+        message = problem.message;
+      }
+      setError(message);
       setBusy(false);
       return;
     }
