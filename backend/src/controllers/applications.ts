@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import {
+  countApplications,
   createApplication,
   deleteApplication,
   importApplications,
   listApplications,
+  MAX_APPLICATIONS,
   rereadApplication,
   setDate,
   setDetails,
@@ -46,6 +48,13 @@ export async function handleCreate(req: Request, res: Response) {
   if (takeNewApplication(userId) === false) {
     return res.status(429).json({
       error: "That's a lot of new entries for one hour. Try again later.",
+    });
+  }
+
+  const total = await countApplications(userId);
+  if (total >= MAX_APPLICATIONS) {
+    return res.status(403).json({
+      error: "This account has reached its limit of 5,000 applications.",
     });
   }
 
@@ -232,6 +241,14 @@ export async function importApplicationsController(req: Request, res: Response) 
   if (takeImport(userId) === false) {
     res.status(429).json({
       error: "Too many imports. Try again later.",
+    });
+    return;
+  }
+
+  const total = await countApplications(userId);
+  if (total + parsed.data.entries.length > MAX_APPLICATIONS) {
+    res.status(403).json({
+      error: "This account has reached its limit of 5,000 applications.",
     });
     return;
   }

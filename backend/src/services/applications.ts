@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { database } from "../db/index.js";
 import { applications, jobRequirements, notes, stageEvents } from "../db/schema.js";
 import { extractPosting, type ExtractedPosting } from "./llmExtract.js";
@@ -16,6 +16,22 @@ export type NewApplication = {
 };
 
 type ImportEntry = z.infer<typeof guestEntrySchema>;
+
+// A backstop far above what anyone files by hand
+export const MAX_APPLICATIONS = 5000;
+
+export async function countApplications(userId: string): Promise<number> {
+  const [row] = await database
+    .select({ total: count() })
+    .from(applications)
+    .where(eq(applications.userId, userId));
+
+  if (!row) {
+    return 0;
+  }
+
+  return row.total;
+}
 
 export async function importApplications(entries: ImportEntry[], userId: string): Promise<number> {
   await database.transaction(async (transaction) => {
