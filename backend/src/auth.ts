@@ -52,6 +52,11 @@ export const auth = betterAuth({
       },
     },
   },
+  session: {
+    // 30 days, and it renews when the person is active (checked once a day)
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
   user: {
     deleteUser: {
       enabled: true,
