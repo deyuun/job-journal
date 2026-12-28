@@ -1,6 +1,6 @@
 import { createAuthClient } from "better-auth/react";
 import { emailOTPClient } from "better-auth/client/plugins";
-import { BASE_URL } from "./client";
+// import { BASE_URL } from "./client";
 
 // The one place that talks to Better Auth. Components never see the library,
 // only the small functions below
