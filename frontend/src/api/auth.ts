@@ -5,7 +5,7 @@ import { BASE_URL } from "./client";
 // The one place that talks to Better Auth. Components never see the library,
 // only the small functions below
 export const authClient = createAuthClient({
-  baseURL: BASE_URL,
+  baseURL: window.location.origin,
   // Lets the browser keep and send the login cookie, even though the API
   // is at a different address from the page
   fetchOptions: { credentials: "include" },
