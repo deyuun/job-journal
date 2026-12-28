@@ -31,6 +31,23 @@ export default function App() {
     }
   }, [loading]);
 
+  // If the first check takes more than 3 seconds, the server is probably asleep
+  const [serverWaking, setServerWaking] = useState(false);
+
+  useEffect(() => {
+    if (checkedOnce) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setServerWaking(true);
+    }, 3000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [checkedOnce]);
+
   const signedIn = user !== null;
 
   // While someone is signed in, a refused request means the session ended.
@@ -120,8 +137,19 @@ export default function App() {
     importedWord = "entry was";
   }
 
-  if (loading && checkedOnce === false) {
-    body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
+  if (loading && checkedOnce === false && guestMode === false) {
+    if (serverWaking) {
+      body = (
+        <p className="auth-note">
+          The server was asleep and is waking up. This can take about a minute.{" "}
+          <button type="button" className="guest-link" onClick={tryAsGuest}>
+            Try it without an account
+          </button>
+        </p>
+      );
+    } else {
+      body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
+    }
   } else if (user === null && guestMode === false) {
     if (fromGuest) {
       body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} notice={notice} />;

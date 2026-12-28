@@ -1,11 +1,11 @@
 import { createAuthClient } from "better-auth/react";
 import { emailOTPClient } from "better-auth/client/plugins";
-import { BASE_URL } from "./client";
+// import { BASE_URL } from "./client";
 
 // The one place that talks to Better Auth. Components never see the library,
 // only the small functions below
 export const authClient = createAuthClient({
-  baseURL: BASE_URL,
+  baseURL: window.location.origin,
   // Lets the browser keep and send the login cookie, even though the API
   // is at a different address from the page
   fetchOptions: { credentials: "include" },
@@ -25,10 +25,11 @@ export async function requestCode(email: string): Promise<AuthResult> {
 
     if (error) {
       if (error.status === 429) {
-        return { 
-          ok: false, 
-          error: "Too many tries. Wait a minute and try again." 
-        };
+        let message = "Too many tries. Wait a minute and try again.";
+        if (error.message) {
+          message = error.message;
+        }
+        return { ok: false, error: message };
       }
       return { 
         ok: false, 

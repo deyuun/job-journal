@@ -1,10 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { database } from "./db/index.js";
 import { emailOTP } from "better-auth/plugins";
-import { sendLoginCode } from "./services/email.js";
+import { sendForReal, sendLoginCode } from "./services/email.js";
 import * as schema from "./db/schema.js";
 import { deleteAccountData } from "./services/account.js";
+import { takeCodeFor, takeDailySend } from "./services/emailLimits.js";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -31,8 +32,21 @@ export const auth = betterAuth({
       // The code is stored scrambled, so a copy of the database doesn't reveal valid codes
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {
-        // Not awaited on purpose. Waiting would make the response time show
-        // whether an address already has an account
+        // The limits protect the real email allowance, so they only count when
+        // emails are really sent. Printing a code in the terminal costs nothing
+        if (sendForReal) {
+          if (takeCodeFor(email.toLowerCase()) === false) {
+            throw new APIError("TOO_MANY_REQUESTS", {
+              message: "Too many codes for this address. Try again in an hour.",
+            });
+          }
+          if (takeDailySend("all") === false) {
+            throw new APIError("TOO_MANY_REQUESTS", {
+              message: "Too many sign-in codes today. Try again tomorrow.",
+            });
+          }
+        }
+
         sendLoginCode(email, otp).catch((error) => {
           console.error("Sending the login code failed:", error);
         });
@@ -51,6 +65,9 @@ export const auth = betterAuth({
         window: 60, max: 5 
       },
     },
+  },
+  advanced: {
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
   },
   session: {
     // 30 days, and it renews when the person is active (checked once a day)

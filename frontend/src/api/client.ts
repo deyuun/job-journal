@@ -1,5 +1,7 @@
-// VITE_API_URL is set on Vercel, and local development falls back to port 4000
-export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+// Every call to our own server starts with /api. In development Vite forwards
+// it to the backend, and in production Vercel forwards it to Render, so the
+// browser only ever talks to the address of the page itself
+export const BASE_URL = "/api";
 
 // Called when the server says nobody is signed in any more. The app sets this
 let onSessionEnded: (() => void) | null = null;
