@@ -3,6 +3,8 @@ import { Resend } from "resend";
 const apiKey = process.env.RESEND_API_KEY;
 const from = process.env.EMAIL_FROM;
 
+const LOGO_URL = "https://thejobjournal.asia/favicon-512.png";
+
 // Real emails go out in production, or in development when SEND_REAL_EMAILS=true.
 // Otherwise the code is printed in the terminal, so local testing costs nothing
 export const sendForReal =
@@ -40,6 +42,7 @@ function buildHtml(code: string): string {
       <table role="presentation" align="center" width="100%" style="max-width:460px;background:${PAPER_LIGHT};border:1px solid ${RULE};border-collapse:collapse;">
         <tr>
           <td style="padding:26px 30px 14px;">
+            <img src="${LOGO_URL}" width="48" height="48" alt="The Job Journal" style="display:block; border:0; margin:0 0 12px 0;" />
             <div style="font-size:24px;">The Job Journal</div>
             <div style="font-size:14px;font-style:italic;color:${INK_SOFT};margin-top:2px;">One application at a time.</div>
           </td>
