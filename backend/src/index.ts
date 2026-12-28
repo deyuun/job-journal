@@ -31,8 +31,8 @@ app.get("/api/health", (_req, res) => {
   })
 })
 
-app.use("/applications", requireUser, applicationsRouter, journalRouter);
-app.use("/dashboard", requireUser, dashboardRouter);
+app.use("api/applications", requireUser, applicationsRouter, journalRouter);
+app.use("api/dashboard", requireUser, dashboardRouter);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {

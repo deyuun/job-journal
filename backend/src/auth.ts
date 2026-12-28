@@ -52,6 +52,9 @@ export const auth = betterAuth({
       },
     },
   },
+  advanced: {
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+  },
   session: {
     // 30 days, and it renews when the person is active (checked once a day)
     expiresIn: 60 * 60 * 24 * 30,
