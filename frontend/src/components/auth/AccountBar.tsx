@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from "react";
+import { deleteAccount, signOutUser } from "../../api";
+
+type Props = {
+  email: string;
+};
+
+export default function AccountBar({ email }: Props) {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Closes the menu when someone clicks elsewhere or presses Escape
+  useEffect(() => {
+    if (open === false) {
+      return;
+    }
+
+    function handleClick(event: MouseEvent) {
+      const clickedInside = menuRef.current?.contains(event.target as Node);
+      if (clickedInside === false) {
+        setOpen(false);
+      }
+    }
+
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  function toggleMenu() {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+
+    // Always start from the plain menu, never from an old confirmation
+    setConfirming(false);
+    setError("");
+    setOpen(true);
+  }
+
+  async function handleSignOut() {
+    await signOutUser();
+  }
+
+  async function handleDelete() {
+    setBusy(true);
+    setError("");
+
+    const result = await deleteAccount();
+
+    if (!result.ok) {
+      setError(result.error);
+      setBusy(false);
+      return;
+    }
+
+    // Nothing else to do. The page notices the missing session by itself
+  }
+
+  let deleteLabel = "Yes, delete everything";
+  if (busy) {
+    deleteLabel = "Deleting...";
+  }
+
+  return (
+    <div className="account-bar">
+      <div className="account-menu" ref={menuRef}>
+        <button
+          className="account-trigger"
+          onClick={toggleMenu}
+          aria-expanded={open}
+          title={email}
+        >
+          <span className="account-email">{email}</span>
+          <span className="account-caret" aria-hidden="true">▾</span>
+        </button>
+
+        {open && (
+          <div className="account-panel">
+            {confirming === false && (
+              <>
+                <button className="account-item" onClick={handleSignOut}>
+                  Sign out
+                </button>
+                <button
+                  className="account-item account-danger"
+                  onClick={() => setConfirming(true)}
+                >
+                  Delete account
+                </button>
+              </>
+            )}
+
+            {confirming && (
+              <div className="delete-confirm">
+                <p>This removes your account and every entry in it for good. It can't be undone.</p>
+
+                {error !== "" && <p className="delete-error">{error}</p>}
+
+                <div className="delete-actions">
+                  <button className="delete-yes" onClick={handleDelete} disabled={busy}>
+                    {deleteLabel}
+                  </button>
+                  <button
+                    className="link-button"
+                    onClick={() => setConfirming(false)}
+                    disabled={busy}
+                  >
+                    keep my account
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

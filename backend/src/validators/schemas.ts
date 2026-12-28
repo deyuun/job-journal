@@ -47,6 +47,10 @@ const optionalJobUrl = z
     "Use a full link that starts with http:// or https://",
 )
 
+const validDate = z.string().max(40).refine((value) => !Number.isNaN(Date.parse(value)), {
+  message: "Not a valid date",
+});
+
 export const createApplicationSchema = z.object({
   company: z.string().min(1, "Company is required"),
   role: z.string().min(1, "Role is required"),
@@ -89,3 +93,20 @@ export const updateDetailsSchema = z.object({
 export const noteSchema = z.object({
   body: z.string().trim().min(1, "Write something first").max(2000, "Keep a note under 2000 characters"),
 })
+
+export const guestEntrySchema = z.object({
+  company: z.string().min(1).max(200),
+  role: z.string().min(1).max(200),
+  jobDescription: z.string().max(20000),
+  appliedDate: z.string().max(30),
+  stage: z.string().max(30),
+  platform: z.string().max(50).nullable(),
+  jobUrl: z.string().max(2000).nullable(),
+  jobType: z.string().max(30).nullable(),
+  stageEvents: z.array(z.object({ stage: z.string().max(30), date: z.string().max(30) })).max(30),
+  notes: z.array(z.object({ text: z.string().max(5000), createdAt: validDate })).max(50),
+});
+
+export const importSchema = z.object({
+  entries: z.array(guestEntrySchema).min(1).max(5),
+});

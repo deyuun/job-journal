@@ -3,3 +3,5 @@ dist/
 dist-check/
 .env
 *.log
+# Private AI instructions and project context
+CLAUDE.md

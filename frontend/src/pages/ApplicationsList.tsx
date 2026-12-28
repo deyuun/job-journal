@@ -3,8 +3,13 @@ import MonthGroup from "../components/records/MonthGroup"
 import { useApplications } from "../hooks/useApplications"
 import { monthKey } from "../lib/dates"
 import { groupByMonth } from "../lib/month"
+import { EmptyRecords } from "../components/records/EmptyRecords"
 
-export default function ApplicationsList() {
+type ApplicationsListProps = {
+  onAdd: () => void;
+};
+
+export default function ApplicationsList({ onAdd }: ApplicationsListProps) {
   const { apps, loading, load, changeStage, changeDate, remove } = useApplications();
 
   // Which row (by application id) is expanded. null means nothing is expanded.
@@ -56,7 +61,7 @@ export default function ApplicationsList() {
     return <p style={{ color: "var(--ink-soft)" }}>Retrieving records...</p>;
   }
   if (apps.length === 0) {
-    return <p style={{ color: "var(--ink-soft)" }}>No applications filed yet.</p>;
+    return <EmptyRecords onAdd={onAdd} />
   }
 
   const groups = groupByMonth(apps);

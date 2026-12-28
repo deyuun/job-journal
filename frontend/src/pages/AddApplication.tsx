@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { JOB_TYPES, PLATFORMS } from "../lib/platform";
 import { createApplication } from "../api";
+import { GuestContext } from "../lib/guestContext";
+import { addGuestEntry, today } from "../lib/guestStore";
+
+
 
 export default function AddApplication() {
+  const isGuest = useContext(GuestContext);
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [jobDescription, setJobDescription] = useState("");
@@ -12,8 +17,11 @@ export default function AddApplication() {
   const [jobUrl, setJobUrl] = useState("");
   const [jobType, setJobType] = useState("");
 
+
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+
     e.preventDefault();
+
 
     if (!company || !role || !jobDescription || !platform){
       setError("Fill in the company, role, platform, and posting text before filing.");
@@ -23,12 +31,49 @@ export default function AddApplication() {
     const link = jobUrl.trim();
 
     if (link !== "" && !link.startsWith("http://") && !link.startsWith("https://")) {
-      setError("The link needs to starts with http:// or https://");
+      setError("The link needs to start with http:// or https://");
       return
     }
 
     setError("");
     setSaving(true);
+
+    if (isGuest) {
+      let guestUrl: string | null = null;
+      if (link !== "") {
+        guestUrl = link;
+      }
+      let guestJobType: string | null = null;
+      if (jobType !== "") {
+        guestJobType = jobType;
+      }
+
+      const result = addGuestEntry({
+        company,
+        role,
+        jobDescription,
+        appliedDate: today(),
+        platform,
+        jobUrl: guestUrl,
+        jobType: guestJobType,
+      });
+
+      if (result.ok === false) {
+        setError(result.error);
+        setSaving(false);
+        return;
+      }
+
+      setCompany("");
+      setRole("");
+      setPlatform("");
+      setJobType("");
+      setJobUrl("");
+      setJobDescription("");
+      setSaving(false);
+      return;
+    }
+
     try {
       await createApplication({
         company, role, platform, jobUrl: link, jobType, jobDescription
@@ -39,8 +84,12 @@ export default function AddApplication() {
       setJobType("");
       setJobUrl("");
       setJobDescription("");
-    } catch {
-      setError("Couldn't save that. Check the backend is running.");
+    } catch (problem) {
+      let message = "Couldn't save that. Try again in a minute.";
+      if (problem instanceof Error) {
+        message = problem.message;
+      }
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -49,6 +98,11 @@ export default function AddApplication() {
   let buttonText = 'File this entry';
   if (saving) {
     buttonText = "Filing..."
+  }
+  
+  let formNote = "When you file it, the skills in the posting are picked out and filed with it.";
+  if (isGuest) {
+    formNote = "Guests file entries without reading the posting. Sign in to have the skills picked out.";
   }
 
   return (
@@ -101,10 +155,11 @@ export default function AddApplication() {
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the listing as written"
+            maxLength={20000}
           />
         </div>
         <p className="form-note">
-          When you file it, the skills in the posting are picked out and filed with it.
+          {formNote}
         </p>
         
         {error && <p style={{ color: "var(--rust)", fontSize: 13}}>{error}</p>}

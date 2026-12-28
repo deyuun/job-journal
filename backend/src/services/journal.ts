@@ -1,7 +1,7 @@
-
 import { and, asc, eq } from "drizzle-orm";
 import { database } from "../db/index.js";
 import { applications, notes, stageEvents } from "../db/schema.js";
+import { ownsApplication } from "./ownership.js";
 
 // One entry in the logbook: a stage change or a note
 export type TimelineItem = {
@@ -12,8 +12,15 @@ export type TimelineItem = {
   text: string;
 };
 
-// Stage changes and notes in one list, oldest first
-export async function getTimeline(applicationId: number): Promise<TimelineItem[]> {
+// Stage changes and notes in one list, oldest first.
+// Returns null when the application isn't this person's
+export async function getTimeline(applicationId: number, userId: string): Promise<TimelineItem[] | null> {
+  const owned = await ownsApplication(applicationId, userId);
+
+  if (!owned) {
+    return null;
+  }
+
   const events = await database
     .select()
     .from(stageEvents)
@@ -27,21 +34,11 @@ export async function getTimeline(applicationId: number): Promise<TimelineItem[]
   const items: TimelineItem[] = [];
 
   for (const event of events) {
-    items.push({ 
-      kind: "stage", 
-      id: event.id, 
-      date: event.occurredAt, 
-      text: event.stage 
-    });
+    items.push({ kind: "stage", id: event.id, date: event.occurredAt, text: event.stage });
   }
 
   for (const note of noteRows) {
-    items.push({
-      kind: "note", 
-      id: note.id, 
-      date: note.createdAt, 
-      text: note.body 
-    });
+    items.push({ kind: "note", id: note.id, date: note.createdAt, text: note.body });
   }
 
   items.sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -49,14 +46,11 @@ export async function getTimeline(applicationId: number): Promise<TimelineItem[]
   return items;
 }
 
-// Adds a note. Returns null if the application doesn't exist
-export async function addNote(applicationId: number, body: string) {
-  const [existing] = await database
-    .select({ id: applications.id })
-    .from(applications)
-    .where(eq(applications.id, applicationId));
+// Adds a note. Returns null when the application isn't this person's.
+export async function addNote(applicationId: number, userId: string, body: string) {
+  const owned = await ownsApplication(applicationId, userId);
 
-  if (!existing) {
+  if (!owned) {
     return null;
   }
 
@@ -72,10 +66,20 @@ export async function addNote(applicationId: number, body: string) {
   return newNote;
 }
 
-// Changes a note. Returns false if there was no such note
-// The and() makes sure it belongs to this application, so a note can't be
-// changed through another application's URL
-export async function updateNote(applicationId: number, noteId: number, body: string): Promise<boolean> {
+// Changes a note. Returns false if there was no such note, or the application
+// isn't this person's. The and() makes sure the note belongs to this application.
+export async function updateNote(
+  applicationId: number,
+  noteId: number,
+  userId: string,
+  body: string,
+): Promise<boolean> {
+  const owned = await ownsApplication(applicationId, userId);
+
+  if (!owned) {
+    return false;
+  }
+
   const updated = await database
     .update(notes)
     .set({ body })
@@ -85,8 +89,15 @@ export async function updateNote(applicationId: number, noteId: number, body: st
   return updated.length > 0;
 }
 
-// Deletes a note. Returns false if there was no such note
-export async function deleteNote(applicationId: number, noteId: number): Promise<boolean> {
+// Deletes a note. Returns false if there was no such note, or the application
+// isn't this person's.
+export async function deleteNote(applicationId: number, noteId: number, userId: string): Promise<boolean> {
+  const owned = await ownsApplication(applicationId, userId);
+
+  if (!owned) {
+    return false;
+  }
+
   const deleted = await database
     .delete(notes)
     .where(and(eq(notes.id, noteId), eq(notes.applicationId, applicationId)))
@@ -105,8 +116,18 @@ export type StageDeleteResult =
 
 // Removes one stage change from an application's history, for when you picked
 // the wrong stage by mistake. The current stage is set from the newest entry
-// that is left, and the first entry can't be deleted.
-export async function deleteStageEvent(applicationId: number, eventId: number): Promise<StageDeleteResult> {
+// that is left, and the first entry can't be deleted
+export async function deleteStageEvent(
+  applicationId: number,
+  eventId: number,
+  userId: string,
+): Promise<StageDeleteResult> {
+  const owned = await ownsApplication(applicationId, userId);
+
+  if (!owned) {
+    return { status: "not-found" };
+  }
+
   // All of this application's stage changes, oldest first
   const events = await database
     .select()
@@ -114,8 +135,7 @@ export async function deleteStageEvent(applicationId: number, eventId: number): 
     .where(eq(stageEvents.applicationId, applicationId))
     .orderBy(asc(stageEvents.occurredAt), asc(stageEvents.id));
 
-  const target = events.find(
-    (event) => event.id === eventId);
+  const target = events.find((event) => event.id === eventId);
   if (!target) {
     return { status: "not-found" };
   }
@@ -126,7 +146,7 @@ export async function deleteStageEvent(applicationId: number, eventId: number): 
     return { status: "first-entry" };
   }
 
-  // What's left after the delete. The last one is the new current stage
+  // What's left after the delete. The last one is the new current stage.
   const remaining = events.filter((event) => event.id !== eventId);
   const latest = remaining[remaining.length - 1];
   if (!latest) {

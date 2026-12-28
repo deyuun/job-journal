@@ -1,12 +1,23 @@
-import { useEffect, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { type Application, deleteApplication, getApplications, updateDate, updateStage } from "../api"
+import { GuestContext } from "../lib/guestContext";
+import { loadGuestEntries, setGuestStage, setGuestDate, deleteGuestEntry } from "../lib/guestStore";
+import { toApplication } from "../lib/guestAdapter";
 
-// Loads the list of applications and holds the things you can do to one
+// Loads the list of applications and holds the things you can do to one.
+// Guests read and write this browser's storage signed-in people use the API
 export function useApplications() {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const isGuest = useContext(GuestContext);
 
   async function load() {
+    if (isGuest) {
+      setApps(loadGuestEntries().map(toApplication));
+      setLoading(false);
+      return;
+    }
+
     const data = await getApplications();
     setApps(data);
     setLoading(false);
@@ -17,7 +28,11 @@ export function useApplications() {
   }, []);
 
   async function changeStage(id: number, stage: string) {
-    await updateStage(id, stage);
+    if (isGuest) {
+      setGuestStage(id, stage);
+    } else {
+      await updateStage(id, stage);
+    }
     load();
   }
 
@@ -33,15 +48,30 @@ export function useApplications() {
       return false;
     }
 
-    await updateDate(id, value);
+    if (isGuest) {
+      setGuestDate(id, value);
+    } else {
+      await updateDate(id, value);
+    }
     load();
     return true;
   }
 
   async function remove(id: number) {
-    await deleteApplication(id);
+    if (isGuest) {
+      deleteGuestEntry(id);
+    } else {
+      await deleteApplication(id);
+    }
     load();
   }
 
-  return { apps, loading, load, changeStage, changeDate, remove };
+  return { 
+    apps, 
+    loading, 
+    load, 
+    changeStage, 
+    changeDate, 
+    remove 
+  };
 }

@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Application, updateDetails } from '../../api';
 import { toDateInputValue } from '../../lib/dates';
 import { JOB_TYPES, PLATFORMS } from '../../lib/platform';
+import { GuestContext } from '../../lib/guestContext';
+import { setGuestDetails } from '../../lib/guestStore';
 
 type Props = {
   app: Application;
@@ -17,6 +19,7 @@ type Draft = {
 };
 
 export default function DetailsRow({ app, onDateChange, onChanged }: Props) {
+  const isGuest = useContext(GuestContext);
   // The platform, job type, and link being edited. null means no edit in progress.
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
@@ -76,7 +79,23 @@ export default function DetailsRow({ app, onDateChange, onChanged }: Props) {
     }
 
     try {
-      await updateDetails(app.id, draft.platform, link, draft.jobType);
+      if (isGuest) {
+        let guestUrl: string | null = null;
+        if (link !== "") {
+          guestUrl = link;
+        }
+        let guestJobType: string | null = null;
+        if (draft.jobType !== "") {
+          guestJobType = draft.jobType;
+        }
+
+        const saved = setGuestDetails(app.id, draft.platform, guestUrl, guestJobType);
+        if (saved === false) {
+          throw new Error("Could not save guest details");
+        }
+      } else {
+        await updateDetails(app.id, draft.platform, link, draft.jobType);
+      }
     } catch {
       setError("Couldn't save the details.");
       return;
