@@ -25,10 +25,11 @@ export async function requestCode(email: string): Promise<AuthResult> {
 
     if (error) {
       if (error.status === 429) {
-        return { 
-          ok: false, 
-          error: "Too many tries. Wait a minute and try again." 
-        };
+        let message = "Too many tries. Wait a minute and try again.";
+        if (error.message) {
+          message = error.message;
+        }
+        return { ok: false, error: message };
       }
       return { 
         ok: false, 

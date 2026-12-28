@@ -1,10 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { database } from "./db/index.js";
 import { emailOTP } from "better-auth/plugins";
 import { sendLoginCode } from "./services/email.js";
 import * as schema from "./db/schema.js";
 import { deleteAccountData } from "./services/account.js";
+import { takeCodeFor, takeDailySend } from "./services/emailLimits.js";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -31,8 +32,19 @@ export const auth = betterAuth({
       // The code is stored scrambled, so a copy of the database doesn't reveal valid codes
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {
-        // Not awaited on purpose. Waiting would make the response time show
-        // whether an address already has an account
+        // These checks look at the address and the day's total, never at whether
+        // an account exists, so the answer reveals nothing about who has one
+        if (takeCodeFor(email.toLowerCase()) === false) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Too many codes for this address. Try again in an hour.",
+          });
+        }
+        if (takeDailySend("all") === false) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Too many sign-in codes today. Try again tomorrow.",
+          });
+        }
+
         sendLoginCode(email, otp).catch((error) => {
           console.error("Sending the login code failed:", error);
         });
