@@ -16,7 +16,6 @@
   "license": "MIT",
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.31",
-    "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.31",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
