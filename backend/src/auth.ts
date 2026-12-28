@@ -47,9 +47,13 @@ export const auth = betterAuth({
           }
         }
 
-        sendLoginCode(email, otp).catch((error) => {
+        // Wait for the email before replying. Vercel pauses the server right
+        // after it replies, which cut the email off halfway
+        try {
+          await sendLoginCode(email, otp);
+        } catch (error) {
           console.error("Sending the login code failed:", error);
-        });
+        }
       },
     }),
   ],
