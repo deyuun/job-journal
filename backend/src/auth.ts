@@ -2,7 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { APIError, betterAuth } from "better-auth";
 import { database } from "./db/index.js";
 import { emailOTP } from "better-auth/plugins";
-import { sendLoginCode } from "./services/email.js";
+import { sendForReal, sendLoginCode } from "./services/email.js";
 import * as schema from "./db/schema.js";
 import { deleteAccountData } from "./services/account.js";
 import { takeCodeFor, takeDailySend } from "./services/emailLimits.js";
@@ -32,17 +32,19 @@ export const auth = betterAuth({
       // The code is stored scrambled, so a copy of the database doesn't reveal valid codes
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {
-        // These checks look at the address and the day's total, never at whether
-        // an account exists, so the answer reveals nothing about who has one
-        if (takeCodeFor(email.toLowerCase()) === false) {
-          throw new APIError("TOO_MANY_REQUESTS", {
-            message: "Too many codes for this address. Try again in an hour.",
-          });
-        }
-        if (takeDailySend("all") === false) {
-          throw new APIError("TOO_MANY_REQUESTS", {
-            message: "Too many sign-in codes today. Try again tomorrow.",
-          });
+        // The limits protect the real email allowance, so they only count when
+        // emails are really sent. Printing a code in the terminal costs nothing
+        if (sendForReal) {
+          if (takeCodeFor(email.toLowerCase()) === false) {
+            throw new APIError("TOO_MANY_REQUESTS", {
+              message: "Too many codes for this address. Try again in an hour.",
+            });
+          }
+          if (takeDailySend("all") === false) {
+            throw new APIError("TOO_MANY_REQUESTS", {
+              message: "Too many sign-in codes today. Try again tomorrow.",
+            });
+          }
         }
 
         sendLoginCode(email, otp).catch((error) => {

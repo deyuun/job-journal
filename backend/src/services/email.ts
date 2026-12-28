@@ -5,7 +5,7 @@ const from = process.env.EMAIL_FROM;
 
 // Real emails go out in production, or in development when SEND_REAL_EMAILS=true.
 // Otherwise the code is printed in the terminal, so local testing costs nothing
-const sendForReal =
+export const sendForReal =
   process.env.NODE_ENV === "production" || process.env.SEND_REAL_EMAILS === "true";
 
 // Stop at startup, with a clear message, if real sending is on but not set up
