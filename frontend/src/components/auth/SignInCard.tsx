@@ -19,6 +19,7 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(0);
+  const [checking, setChecking] = useState(false);
 
   const todayLabel = new Date().toLocaleDateString("en-US", {
     month: "long",
@@ -74,6 +75,7 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
 
   async function verify(digits: string) {
     setBusy(true);
+    setChecking(true);
     setError("");
 
     const result = await signInWithCode(email, digits);
@@ -83,6 +85,8 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
     if (!result.ok) {
       setError(result.error);
       setCode("");
+      setBusy(false);
+      setChecking(false);
       return;
     }
 
@@ -193,7 +197,8 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
       </p>
 
       <CodeBoxes value={code} onChange={handleCodeChange} disabled={busy} />
-
+      {checking && <p className="auth-hint" role="status">Checking your code...</p>}
+      
       {devHint !== "" && <p className="auth-hint">{devHint}</p>}
       {error !== "" && <p className="auth-error">{error}</p>}
 
