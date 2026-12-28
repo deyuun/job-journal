@@ -8,7 +8,6 @@
     "outDir": "dist-check",
     "jsx": "react-jsx",
     "strict": true,
-    "esModuleInterop": true,
     "skipLibCheck": true
   },
   "include": ["src"]
