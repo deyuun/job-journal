@@ -246,6 +246,7 @@ Everything sits inside this centered column. */
 }
 
 .ledger-role {
+  mask-image: linear-gradient(to right, black 85%, transparent);
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
