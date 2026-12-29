@@ -72,6 +72,8 @@ Everything sits inside this centered column. */
   z-index: 1;
   background-color: var(--paper-sheet);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* HEADER (top of the page) */
@@ -129,15 +131,10 @@ Everything sits inside this centered column. */
   fill: var(--ink);  
 }
 
-.art-stamp {
-  stroke: var(--rust);
-}
-
-.art-stamp-text{
+.art-ribbon {
   fill: var(--rust);
-  stroke: none;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 8px;
+  stroke: var(--rust);
+  stroke-width: 1;
 }
 
 @media (max-width: 720px) {
@@ -244,6 +241,7 @@ Everything sits inside this centered column. */
 }
 
 .ledger-role {
+  mask-image: linear-gradient(to right, black 85%, transparent);
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
@@ -263,4 +261,82 @@ Everything sits inside this centered column. */
 .month-count {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
+}
+
+/* auto pushes it to the bottom when the page is short */
+.colophon {
+  margin-top: auto;
+  padding: 72px 0 8px;
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.colophon img {
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+
+.colophon-links {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+.colophon-links a {
+  color: var(--ink-soft);
+}
+
+.colophon-links a:hover {
+  color: var(--rust);
+}
+
+.colophon p {
+  margin: 0 0 4px;
+}
+
+.colophon a {
+  display: inline-block;
+  padding: 8px;
+  color: var(--rust);
+}
+
+.colophon-note {
+  font-size: 12px;
+}
+
+.privacy {
+  max-width: 620px;
+  line-height: 1.6;
+}
+
+.privacy .back-link {
+  display: inline-block;
+  padding: 8px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.privacy .back-link:hover {
+  color: var(--rust);
+}
+
+.privacy a {
+  color: var(--rust);
+}
+
+.privacy h1,
+.privacy h2 {
+  font-family: 'Fraunces', serif;
+}
+
+.privacy h2 {
+  margin: 32px 0 4px;
+  font-size: 20px;
+}
+
+.privacy p {
+  margin: 0;
 }

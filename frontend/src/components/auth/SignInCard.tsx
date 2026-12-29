@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { requestCode, signInWithCode } from "../../api"
 import CodeBoxes from "./CodeBoxes"
+import TypedLine from "./TypedLine";
 
 // How long to wait before another code can be asked for, in seconds
 const RESEND_WAIT = 30;
@@ -114,57 +115,59 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
     if (busy) {
       sendLabel = "Sending...";
     }
-
-    // The tear-off stub changes wording when the person came from guest mode
-    let stubQuestion = "Just looking?";
-    let stubLabel = "Try it without an account";
-    let stubAction = onTryGuest;
+    
+    // The line under the card changes wording when the person came from guest mode
+    let guestQuestion = "Just looking?";
+    let guestLabel = "Try it without an account";
+    let guestAction = onTryGuest;
     if (onCancel !== undefined) {
-      stubQuestion = "Changed your mind?";
-      stubLabel = "Back to my guest entries";
-      stubAction = onCancel;
+      guestQuestion = "Changed your mind?";
+      guestLabel = "Back to my guest entries";
+      guestAction = onCancel;
     }
 
     return (
-      <div className="intake auth-card">
-        <div className="register-head">
-          <span>Account</span>
-          <span>{todayLabel}</span>
+      <>
+        <div className="intake auth-card">
+          <div className="register-head">
+            <span>Account</span>
+            <span>{todayLabel}</span>
+          </div>
+
+          <h2 className="register-title">Sign in</h2>
+          {notice !== undefined && <p className="auth-notice">{notice}</p>}
+          <p className="auth-note">No password to remember. We'll email you a 6-digit code.</p>
+
+          <form onSubmit={handleEmailSubmit}>
+            <div className="field">
+              <label>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder="name@example.com"
+                aria-label="Email"
+              />
+            </div>
+
+            {error !== "" && <p className="auth-error">{error}</p>}
+
+            <div className="register-actions">
+              <button className="file-btn" type="submit" disabled={busy}>
+                {sendLabel}
+              </button>
+            </div>
+          </form>
         </div>
 
-        <h2 className="register-title">Sign in</h2>
-        {notice !== undefined && <p className="auth-notice">{notice}</p>}
-        <p className="auth-note">No password to remember. We'll email you a 6-digit code.</p>
-
-        <form onSubmit={handleEmailSubmit}>
-          <div className="field">
-            <label>Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              placeholder="name@example.com"
-              aria-label="Email"
-            />
-          </div>
-
-          {error !== "" && <p className="auth-error">{error}</p>}
-
-          <div className="register-actions">
-            <button className="file-btn" type="submit" disabled={busy}>
-              {sendLabel}
-            </button>
-          </div>
-        </form>
-
-        <div className="register-stub">
-          <span className="stub-question">{stubQuestion}</span>
-          <button type="button" className="stub-link" onClick={stubAction} disabled={busy}>
-            {stubLabel}
+        <p className="guest-line">
+          {guestQuestion}{" "}
+          <button type="button" className="guest-link" onClick={guestAction} disabled={busy}>
+            {guestLabel}
           </button>
-        </div>
-      </div>
+        </p>
+      </>
     );
   }
 
@@ -197,7 +200,11 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
       </p>
 
       <CodeBoxes value={code} onChange={handleCodeChange} disabled={busy} />
-      {checking && <p className="auth-hint" role="status">Checking your code...</p>}
+      {checking && (
+        <p className="auth-hint" role="status">
+          <TypedLine text="Checking your code..." />
+        </p>
+      )}
 
       {devHint !== "" && <p className="auth-hint">{devHint}</p>}
       {error !== "" && <p className="auth-error">{error}</p>}

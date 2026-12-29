@@ -16,6 +16,9 @@ import { InsightsLocked } from "./components/insights/InsightsLocked";
 import { GuestBanner } from "./components/auth/GuestBanner";
 import { ImportCard } from "./components/auth/ImportCard";
 import { setSessionEndedHandler } from "./api/client";
+import OpeningNote from "./components/auth/OpeningNote";
+import Colophon from "./components/Colophon";
+import IntroLine from "./components/auth/IntroLine";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -141,20 +144,25 @@ export default function App() {
     if (serverWaking) {
       body = (
         <p className="auth-note">
-          The server was asleep and is waking up. This can take about a minute.{" "}
+          This is taking longer than usual.{" "}
           <button type="button" className="guest-link" onClick={tryAsGuest}>
             Try it without an account
           </button>
         </p>
       );
     } else {
-      body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
+      body = <OpeningNote />;
     }
   } else if (user === null && guestMode === false) {
     if (fromGuest) {
       body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} notice={notice} />;
     } else {
-      body = <SignInCard onTryGuest={tryAsGuest} notice={notice} />;
+      body = (
+        <>
+          <IntroLine />
+          <SignInCard onTryGuest={tryAsGuest} notice={notice} />
+        </>
+      );
     }
   } else if (user !== null && guestCount > 0 && importSkipped === false) {
     body = (
@@ -228,23 +236,20 @@ export default function App() {
               <path className="art-page" d="M102 42 L176 34 L176 96 L102 104 Z" />
               <path
                 className="art-lines"
-                d="M40 52 L90 57 M40 64 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
+                d="M66 54 L90 57 M66 66 L90 69 M40 76 L90 81 M114 57 L164 52 M114 69 L164 64 M114 81 L164 76"
               />
+              <path className="art-ribbon" d="M46 34.5 L46 66 L53 60 L60 66 L60 36.5 Z" />
               <g transform="rotate(32 150 40)">
                 <rect className="art-pen" x="144" y="2" width="10" height="56" rx="2" />
                 <path d="M144 58 L149 72 L154 58" />
-              </g>
-              <g className="art-stamp" transform="rotate(-12 42 30)">
-                <circle cx="42" cy="30" r="25" />
-                <circle cx="42" cy="30" r="21" strokeWidth="1" />
-                <text className="art-stamp-text" x="42" y="28" textAnchor="middle">JOB</text>
-                <text className="art-stamp-text" x="42" y="39" textAnchor="middle">LOG</text>
               </g>
             </svg>
           </div>
 
           {body}
+          <Colophon />
       </div>
     </GuestContext.Provider>
   )
+  
 }
