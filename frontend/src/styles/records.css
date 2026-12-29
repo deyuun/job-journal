@@ -32,6 +32,39 @@
   margin-bottom: 8px;
 }
 
+/* Opens like a folded page. Used for months and applications */
+.unfold {
+  display: grid;
+  animation: unfold 0.25s ease-out;
+}
+
+.unfold > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ledger-row + .unfold {
+  animation-duration: 0.18s;
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unfold {
+    animation: none;
+  }
+}
+
 /* The platform name on each row */
 .ledger-platform {
   font-family: 'IBM Plex Mono', monospace;
@@ -152,7 +185,6 @@
 }
 
 .note-box {
-  width: '100%';
   font-style: italic;
   display: block;
   width: 100%;

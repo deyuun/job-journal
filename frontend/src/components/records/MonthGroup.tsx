@@ -51,7 +51,7 @@ export default function MonthGroup({
 }: Props) {
   let monthSymbol = "+";
   if (isOpen) {
-    monthSymbol = "-";
+    monthSymbol = "−";
   }
 
   return (
@@ -64,19 +64,21 @@ export default function MonthGroup({
       </div>
 
       {isOpen && (
-        <div className="month-body">
-          {group.apps.map((app) => (
-            <ApplicationRow
-              key={app.id}
-              app={app}
-              isExpanded={expandedId === app.id}
-              onToggle={() => onToggleApp(app.id)}
-              onStageChange={(stage) => onStageChange(app.id, stage)}
-              onDateChange={(value) => onDateChange(app.id, value)}
-              onDelete={() => onDelete(app.id, app.company)}
-              onChanged={onChanged}
-            />
-          ))}
+        <div className="unfold">
+          <div className="month-body">
+            {group.apps.map((app) => (
+              <ApplicationRow
+                key={app.id}
+                app={app}
+                isExpanded={expandedId === app.id}
+                onToggle={() => onToggleApp(app.id)}
+                onStageChange={(stage) => onStageChange(app.id, stage)}
+                onDateChange={(value) => onDateChange(app.id, value)}
+                onDelete={() => onDelete(app.id, app.company)}
+                onChanged={onChanged}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
