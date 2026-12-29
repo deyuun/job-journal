@@ -18,6 +18,7 @@ import { ImportCard } from "./components/auth/ImportCard";
 import { setSessionEndedHandler } from "./api/client";
 import OpeningNote from "./components/auth/OpeningNote";
 import Colophon from "./components/Colophon";
+import IntroLine from "./components/auth/IntroLine";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -143,7 +144,7 @@ export default function App() {
     if (serverWaking) {
       body = (
         <p className="auth-note">
-          The server was asleep and is waking up. This can take about a minute.{" "}
+          This is taking longer than usual.{" "}
           <button type="button" className="guest-link" onClick={tryAsGuest}>
             Try it without an account
           </button>
@@ -156,7 +157,12 @@ export default function App() {
     if (fromGuest) {
       body = <SignInCard onTryGuest={tryAsGuest} onCancel={cancelSignIn} notice={notice} />;
     } else {
-      body = <SignInCard onTryGuest={tryAsGuest} notice={notice} />;
+      body = (
+        <>
+          <IntroLine />
+          <SignInCard onTryGuest={tryAsGuest} notice={notice} />
+        </>
+      );
     }
   } else if (user !== null && guestCount > 0 && importSkipped === false) {
     body = (
