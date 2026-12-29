@@ -131,15 +131,10 @@ Everything sits inside this centered column. */
   fill: var(--ink);  
 }
 
-.art-stamp {
-  stroke: var(--rust);
-}
-
-.art-stamp-text{
+.art-ribbon {
   fill: var(--rust);
-  stroke: none;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 8px;
+  stroke: var(--rust);
+  stroke-width: 1;
 }
 
 @media (max-width: 720px) {
