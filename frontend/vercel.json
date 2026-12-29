@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://job-journal-api.vercel.app/api/:path*"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
     }
   ]
 }

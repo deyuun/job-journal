@@ -289,4 +289,40 @@ Everything sits inside this centered column. */
 
 .colophon-note {
   font-size: 12px;
-} 
+}
+
+.privacy {
+  max-width: 620px;
+  line-height: 1.6;
+}
+
+.privacy .back-link {
+  display: inline-block;
+  padding: 8px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.privacy .back-link:hover {
+  color: var(--rust);
+}
+
+.privacy a {
+  color: var(--rust);
+}
+
+.privacy h1,
+.privacy h2 {
+  font-family: 'Fraunces', serif;
+}
+
+.privacy h2 {
+  margin: 32px 0 4px;
+  font-size: 20px;
+}
+
+.privacy p {
+  margin: 0;
+}

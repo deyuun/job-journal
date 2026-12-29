@@ -7,6 +7,10 @@ export default function Colophon() {
         <a href="https://ko-fi.com/deyun" target="_blank" rel="noreferrer">
           Buy me a coffee
         </a>
+        {" · "}
+        <a href="/privacy" target="_blank">
+          Privacy
+        </a>
       </p>
     </footer>
   );
