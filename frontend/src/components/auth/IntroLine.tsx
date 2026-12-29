@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 // Each line has to make sense alone, because a visitor only sees one
 const LINES = [
   "I made this to keep track of my own job applications. Maybe it helps with yours.",
-  "For when you've applied to so many jobs that you've lost track.",
+  "For those days when you can't remember where you've already applied.",
   "A place to write down the jobs you applied for, and what happened after.",
   "Some applications get a reply. Others don't. Keep track of both.",
   "Because 'I'll remember where I applied' doesn't always work.",
@@ -44,10 +44,15 @@ export default function IntroLine() {
     };
   }, [shown, line]);
 
+  let caretClass = "intro-caret";
+  if (shown >= line.length) {
+    caretClass = "intro-caret done";
+  }
+
   return (
     <p className="intro">
       <span>{line.slice(0, shown)}</span>
-      {shown < line.length && <span className="intro-caret" />}
+      <span className={caretClass} />
       <span className="intro-rest">{line.slice(shown)}</span>
     </p>
   );

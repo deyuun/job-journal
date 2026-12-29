@@ -26,7 +26,7 @@
   max-width: 500px;
   margin: 0 0 24px;
   font-family: 'Fraunces', serif;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--ink);
   animation: intro-in 0.4s ease-out;
@@ -51,6 +51,20 @@
 .intro-caret {
   margin-right: -2px;
   border-right: 2px solid var(--rust);
+}
+
+.intro-caret.done {
+  animation: intro-blink 0.8s step-end 4 forwards;
+}
+
+@keyframes intro-blink {
+  50%, 100% { border-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-caret {
+    display: none;
+  }
 }
 
 /* The stub used to give the card its bottom space */
