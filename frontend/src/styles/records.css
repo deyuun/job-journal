@@ -88,16 +88,11 @@
 
 /* The job type as a small stamp with a slight tilt */
 .type-tag {
-  display: inline-block;
-  border: 1px solid rgba(46, 93, 80, 0.35);
-  border-radius: 2px;
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+  font-style: italic;
+  text-transform: lowercase;
   color: var(--pine);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  transform: rotate(-2deg);
 }
 
 /* This is the date in application row example: "Sep 14" */
