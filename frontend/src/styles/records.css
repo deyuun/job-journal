@@ -261,3 +261,35 @@
   margin: 0;
   color: var(--ink);
 }
+
+/* Waits a moment first, so a fast load doesn't flash */
+.loading-records {
+  overflow: hidden;
+  animation: loading-in 0.2s ease-out 0.3s backwards;
+}
+
+/* Each blank is drawn from left to right, one row after another */
+.loading-records .ghost-blank {
+  transform-origin: left;
+  animation: rule-line 0.5s ease-out 0.3s backwards;
+}
+
+.loading-records .ghost-row:nth-child(3) .ghost-blank { animation-delay: 0.45s; }
+.loading-records .ghost-row:nth-child(4) .ghost-blank { animation-delay: 0.6s; }
+.loading-records .ghost-row:nth-child(5) .ghost-blank { animation-delay: 0.75s; }
+.loading-records .ghost-row:nth-child(6) .ghost-blank { animation-delay: 0.9s; }
+
+@keyframes loading-in {
+  from { opacity: 0; }
+}
+
+@keyframes rule-line {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-records,
+  .loading-records .ghost-blank {
+    animation: none;
+  }
+}

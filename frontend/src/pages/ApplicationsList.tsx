@@ -4,6 +4,7 @@ import { useApplications } from "../hooks/useApplications"
 import { monthKey } from "../lib/dates"
 import { groupByMonth } from "../lib/month"
 import { EmptyRecords } from "../components/records/EmptyRecords"
+import LoadingRecords from "../components/records/LoadingRecords"
 
 type ApplicationsListProps = {
   onAdd: () => void;
@@ -58,7 +59,7 @@ export default function ApplicationsList({ onAdd }: ApplicationsListProps) {
   }
 
   if (loading) {
-    return <p style={{ color: "var(--ink-soft)" }}>Retrieving records...</p>;
+    return <LoadingRecords />;
   }
   if (apps.length === 0) {
     return <EmptyRecords onAdd={onAdd} />
