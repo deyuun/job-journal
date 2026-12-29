@@ -2,8 +2,9 @@
 export default function Colophon() {
   return (
     <footer className="colophon">
-      <p>The Job Journal · by Dean Harley Pal</p>
-      <p>
+      <img src="/favicon-512.png?v=2" alt="" width="28" height="28" />
+      <p>The Job Journal, by Dean Harley Pal</p>
+      <p className="colophon-links">
         <a href="https://ko-fi.com/deyun" target="_blank" rel="noreferrer">
           Buy me a coffee
         </a>

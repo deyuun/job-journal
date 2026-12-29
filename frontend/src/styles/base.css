@@ -277,6 +277,24 @@ Everything sits inside this centered column. */
   color: var(--ink-soft);
 }
 
+.colophon img {
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+
+.colophon-links {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+.colophon-links a {
+  color: var(--ink-soft);
+}
+
+.colophon-links a:hover {
+  color: var(--rust);
+}
+
 .colophon p {
   margin: 0 0 4px;
 }
