@@ -264,3 +264,26 @@ Everything sits inside this centered column. */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
 }
+
+.colophon {
+  margin-top: 64px;
+  padding: 24px 16px 32px;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.colophon p {
+  margin: 0 0 8px;
+}
+
+.colophon a {
+  display: inline-block;
+  padding: 8px;
+  color: var(--rust);
+}
+
+.colophon-note {
+  font-size: 12px;
+} 

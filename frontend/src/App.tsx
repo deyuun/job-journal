@@ -17,6 +17,7 @@ import { GuestBanner } from "./components/auth/GuestBanner";
 import { ImportCard } from "./components/auth/ImportCard";
 import { setSessionEndedHandler } from "./api/client";
 import OpeningNote from "./components/auth/OpeningNote";
+import Colophon from "./components/Colophon";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -246,6 +247,8 @@ export default function App() {
 
           {body}
       </div>
+      <Colophon />
     </GuestContext.Provider>
   )
+  
 }
