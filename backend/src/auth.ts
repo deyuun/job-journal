@@ -6,6 +6,7 @@ import { sendForReal, sendLoginCode } from "./services/email.js";
 import * as schema from "./db/schema.js";
 import { deleteAccountData } from "./services/account.js";
 import { takeCodeFor, takeDailySend } from "./services/emailLimits.js";
+import { createAuthMiddleware } from "better-auth/api";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -16,12 +17,34 @@ if (!baseURL || !secret || !frontendUrl) {
   throw new Error("Set BETTER_AUTH_URL, BETTER_AUTH_SECRET, and FRONTEND_URL in .env");
 }
 
+// Runs before a code is made, so the person sees why it was refused.
+// The limits only count when emails are really sent
+const checkEmailLimits = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== "/email-otp/send-verification-otp" || !sendForReal) {
+    return;
+  }
+
+  const email = String(ctx.body?.email).toLowerCase();
+
+  if (takeCodeFor(email) === false) {
+    throw new APIError("TOO_MANY_REQUESTS", {
+      message: "Too many codes for this address. Try again in an hour.",
+    });
+  }
+  if (takeDailySend("all") === false) {
+    throw new APIError("TOO_MANY_REQUESTS", {
+      message: "Too many sign-in codes today. Try again tomorrow.",
+    });
+  }
+});
+
 export const auth = betterAuth({
   database: drizzleAdapter(database, { provider: "pg", schema }),
   baseURL,
   secret,
   // The addresses allowed to call the auth routes
   trustedOrigins: [frontendUrl],
+  hooks: { before: checkEmailLimits },
   plugins: [
     emailOTP({
       otpLength: 6,
@@ -32,21 +55,6 @@ export const auth = betterAuth({
       // The code is stored scrambled, so a copy of the database doesn't reveal valid codes
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {
-        // The limits protect the real email allowance, so they only count when
-        // emails are really sent. Printing a code in the terminal costs nothing
-        if (sendForReal) {
-          if (takeCodeFor(email.toLowerCase()) === false) {
-            throw new APIError("TOO_MANY_REQUESTS", {
-              message: "Too many codes for this address. Try again in an hour.",
-            });
-          }
-          if (takeDailySend("all") === false) {
-            throw new APIError("TOO_MANY_REQUESTS", {
-              message: "Too many sign-in codes today. Try again tomorrow.",
-            });
-          }
-        }
-
         // Wait for the email before replying. Vercel pauses the server right
         // after it replies, which cut the email off halfway
         try {
