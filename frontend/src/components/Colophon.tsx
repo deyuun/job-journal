@@ -12,6 +12,10 @@ export default function Colophon() {
         <a href="/privacy" target="_blank">
           Privacy
         </a>
+        {" · "}
+        <a href="/terms" target="_blank">
+          Terms
+        </a>
       </p>
     </footer>
   );
