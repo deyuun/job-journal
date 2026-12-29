@@ -16,6 +16,7 @@ import { InsightsLocked } from "./components/insights/InsightsLocked";
 import { GuestBanner } from "./components/auth/GuestBanner";
 import { ImportCard } from "./components/auth/ImportCard";
 import { setSessionEndedHandler } from "./api/client";
+import OpeningNote from "./components/auth/OpeningNote";
 
 type Page = "add" | "list" | "dashboard";
 
@@ -148,7 +149,7 @@ export default function App() {
         </p>
       );
     } else {
-      body = <p style={{ color: "var(--ink-soft)" }}>Checking who is signed in...</p>;
+      body = <OpeningNote />;
     }
   } else if (user === null && guestMode === false) {
     if (fromGuest) {

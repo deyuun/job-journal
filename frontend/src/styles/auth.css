@@ -547,3 +547,40 @@
   font-size: 13px;
   color: var(--ink-soft);
 }
+
+.opening {
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.typed-line {
+  display: inline-block;
+  box-sizing: content-box;
+  width: calc(var(--letters) * 1ch);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: bottom;
+  font-family: "Courier New", Courier, monospace;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  border-right: 2px solid var(--rust);
+  animation:
+    typed-line-type calc(var(--letters) * 0.06s) steps(var(--letters)) 0.3s backwards,
+    typed-line-caret 0.8s step-end infinite;
+}
+
+@keyframes typed-line-type {
+  from { width: 0; }
+}
+
+@keyframes typed-line-caret {
+  50% { border-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typed-line {
+    animation: none;
+  }
+}

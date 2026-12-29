@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { requestCode, signInWithCode } from "../../api"
 import CodeBoxes from "./CodeBoxes"
+import TypedLine from "./TypedLine";
 
 // How long to wait before another code can be asked for, in seconds
 const RESEND_WAIT = 30;
@@ -197,7 +198,11 @@ export default function SignInCard({ onTryGuest, onCancel, notice }: SignInCardP
       </p>
 
       <CodeBoxes value={code} onChange={handleCodeChange} disabled={busy} />
-      {checking && <p className="auth-hint" role="status">Checking your code...</p>}
+      {checking && (
+        <p className="auth-hint" role="status">
+          <TypedLine text="Checking your code..." />
+        </p>
+      )}
 
       {devHint !== "" && <p className="auth-hint">{devHint}</p>}
       {error !== "" && <p className="auth-error">{error}</p>}
