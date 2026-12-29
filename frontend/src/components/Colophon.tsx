@@ -8,10 +8,6 @@ export default function Colophon() {
           Buy me a coffee
         </a>
       </p>
-      <p className="colophon-note">
-        Postings and notes are read by an AI service (Groq) to find skills and
-        write your summary.
-      </p>
     </footer>
   );
 }

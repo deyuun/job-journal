@@ -246,8 +246,8 @@ export default function App() {
           </div>
 
           {body}
+          <Colophon />
       </div>
-      <Colophon />
     </GuestContext.Provider>
   )
   

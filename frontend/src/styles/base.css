@@ -72,6 +72,8 @@ Everything sits inside this centered column. */
   z-index: 1;
   background-color: var(--paper-sheet);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* HEADER (top of the page) */
@@ -265,17 +267,18 @@ Everything sits inside this centered column. */
   font-size: 12px;
 }
 
+/* auto pushes it to the bottom when the page is short */
 .colophon {
-  margin-top: 64px;
-  padding: 24px 16px 32px;
-  border-top: 1px solid var(--rule);
+  margin-top: auto;
+  padding: 72px 0 8px;
   text-align: center;
+  font-family: 'Fraunces', serif;
   font-size: 14px;
   color: var(--ink-soft);
 }
 
 .colophon p {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 }
 
 .colophon a {
