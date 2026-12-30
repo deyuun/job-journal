@@ -76,6 +76,9 @@ export default function AccountBar({ email }: Props) {
     deleteLabel = "Deleting...";
   }
 
+  // Phones show this letter instead of the whole address
+  const initial = email.charAt(0).toUpperCase();
+
   return (
     <div className="account-bar">
       <div className="account-menu" ref={menuRef}>
@@ -83,14 +86,17 @@ export default function AccountBar({ email }: Props) {
           className="account-trigger"
           onClick={toggleMenu}
           aria-expanded={open}
+          aria-label={`Account menu for ${email}`}
           title={email}
         >
+          <span className="account-initial" aria-hidden="true">{initial}</span>
           <span className="account-email">{email}</span>
           <span className="account-caret" aria-hidden="true">▾</span>
         </button>
 
         {open && (
           <div className="account-panel">
+            <p className="account-panel-email">{email}</p>
             {confirming === false && (
               <>
                 <button className="account-item" onClick={handleSignOut}>

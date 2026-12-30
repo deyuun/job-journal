@@ -537,6 +537,12 @@
   color: var(--ink-soft);
 }
 
+/* Only phones show the initial, and the email inside the menu */
+.account-initial,
+.account-panel-email {
+  display: none;
+}
+
 .account-panel {
   position: absolute;
   right: 0;

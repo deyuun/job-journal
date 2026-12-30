@@ -225,3 +225,61 @@
     transform: rotate(-0.6deg);
   }
 }
+
+/* The account menu: an initial on the same line as the title */
+@media (max-width: 720px) {
+  .masthead-title {
+    gap: 12px;
+  }
+
+  .masthead-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .masthead h1 {
+    font-size: clamp(24px, 7.5vw, 32px);
+  }
+
+  .account-bar {
+    position: absolute;
+    top: 30px;
+    right: 18px;
+    z-index: 5;
+    margin: 0;
+  }
+
+  .account-trigger .account-email,
+  .account-trigger .account-caret {
+    display: none;
+  }
+
+  .account-initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-light);
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .account-panel-email {
+    display: block;
+    margin: 0;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+    word-break: break-all;
+  }
+
+  .account-item {
+    padding: 13px 14px;
+    font-size: 14px;
+  }
+}
