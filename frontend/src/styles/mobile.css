@@ -96,6 +96,23 @@
     font-size: 16px;
   }
 
+  /* The typewriter font is wide, so 14px is enough in an open entry */
+  .date-input,
+  .detail-input,
+  .month-body .stage-select {
+    font-size: 14px;
+  }
+
+  /* Only iPhones and iPads understand this. They zoom in on anything
+     under 16px, so they keep the larger size */
+  @supports (-webkit-touch-callout: none) {
+    .date-input,
+    .detail-input,
+    .month-body .stage-select {
+      font-size: 16px;
+    }
+  }
+
   .intake {
     padding: 22px 18px;
   }
