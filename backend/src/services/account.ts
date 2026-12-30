@@ -25,5 +25,5 @@ export async function deleteAccountData(userId: string): Promise<void> {
   });
 
   // Only once everything is really gone
-  forgetSummary(userId);
+  await forgetSummary(userId);
 }
