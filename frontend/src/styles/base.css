@@ -308,6 +308,12 @@ Everything sits inside this centered column. */
 .legal {
   max-width: 620px;
   line-height: 1.6;
+  counter-reset: section;
+}
+
+.legal h2::before {
+  counter-increment: section;
+  content: counter(section) ". ";
 }
 
 .legal .back-link {

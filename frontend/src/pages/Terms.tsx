@@ -2,12 +2,15 @@ import LegalPage from "../components/LegalPage";
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms" updated="December 30, 2026">
+    <LegalPage title="Terms & Conditions" updated="December 30, 2026">
       <h2>What this is</h2>
       <p>
         The Job Journal is a place to keep track of your job applications. It is
         run by one person, Dean Harley Pal. By using it, you agree to these terms.
       </p>
+      
+      <h2>Who can use it</h2>
+      <p>You need to be at least 18, or have a parent or guardian's permission.</p>
 
       <h2>Your account</h2>
       <p>
