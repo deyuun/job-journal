@@ -1,167 +1,137 @@
 # The Job Journal
 
-A case file for your own job search. Log every application, move it through
-the stages, write notes as things happen, and see what the whole search is
-telling you. An AI reads each posting for you and writes a short summary of
-your week.
+A quiet place to keep track of job applications.
 
-## Live
+**Live:** [thejobjournal.asia](https://thejobjournal.asia)
 
-- **App:** https://jobjournal-ph.vercel.app
-- **API:** https://job-journal-api.onrender.com
+<img width="1600" height="1580" alt="The records page" src="https://github.com/user-attachments/assets/a6a8f339-de1c-46b8-b409-c3bfc7091d5a" />
 
-The API is on Render's free tier, which sleeps when idle. The first request
-after a quiet spell can take 20 to 30 seconds.
 
-## Features
+## Why I made it
 
-### New entry
-- Company, role, platform (required), job type, a link to the post, and the
-  posting text pasted as written
-- Filing an entry saves it and reads the posting in the same step (see
-  [The AI parts](#the-ai-parts))
+I was applying for junior developer jobs and losing track of them. I could tell
+you how many I had sent, but not where they usually stopped, or what the
+postings kept asking for. So I built something that could answer that from my
+own applications.
 
-### Records
-- Applications are grouped into one +/- row per month. The current month
-  starts open, and each month shows its count and a stage summary
-- Each row shows the platform with its brand color, a job type tag, the date,
-  and a stage dropdown. Long names are cut with "..." and show in full on hover
-- Expand a row to change the applied date, platform, job type, and link, and to
-  read the saved posting
-- The **logbook** is one dated list of every stage change and every note you
-  write. Notes can be added, edited, and deleted. A stage change can be
-  deleted too, except the first one, and deleting the latest one puts the
-  application back at its previous stage
+I use it for my own job search.
 
-### Insights
-- **This week:** a short note about the last 7 days, written when you press a
-  button. The facts it was written from can be opened under
-- **Right now:** how many applications sit at each stage
-- **Where applications have been:** how many ever reached each stage
-- **Employer responses:** for each platform and job type, one square per
-  application, filled when it responded. A period picker covers the last 30
-  days, the last 3 months, or all time. Past 20 applications, one square stands
-  for several, and the key says how many
-- **Requirements at a glance:** how many postings require a degree, and how many
-  years of experience they ask for
-- **What keeps getting asked for:** the skills that appear most across postings
-- **Gone quiet past 30 days:** closed by default, with a `ghost` link on
-  each row
+## What it does
 
-## The AI parts
+- **Keeps every application** with its company, role, platform, posting and notes
+- **Follows each one** from applied to interview, offer, rejected or ghosted
+- **Reads the posting** and picks out the skills, degree and years of experience
+- **Points out the quiet ones** that haven't moved in 30 days
+- **Shows what's working:** how far applications get, which platforms reply, and
+  which skills come up most
+- **Writes two sentences about the week**, using numbers the backend counted
 
-The AI is used in three places, and the rest of the app never depends on it
-succeeding.
+You can try it without an account. Guest entries stay in your browser.
 
-| What | When | What it does |
-|---|---|---|
-| Reading a posting | When you file an entry, or press `read posting` on an older one | Pulls out the skills, whether a degree is required, and the fewest years of experience asked |
-| Weekly summary | When you press the button on the insights page | Puts the last 7 days into a few sentences |
-| Nothing else | | Counts, charts, and the quiet list are all SQL |
+<img width="1600" height="2038" alt="The insights page" src="https://github.com/user-attachments/assets/c24e87fe-571c-47fa-bc51-8f1ad0da16cb" />
 
-## Project structure
+## Built with
+
+| Part | Tools |
+|---|---|
+| Frontend | React, TypeScript, Vite, plain CSS |
+| Backend | Node.js, Express, TypeScript, Zod |
+| Database | PostgreSQL, Drizzle |
+| Sign-in | Better Auth, with a code sent by email through Resend |
+| AI | gpt-oss-20b on Groq |
+| Hosting | Vercel and Neon |
+
+## How it's put together
 
 ```
 backend/
   src/
-    db/            schema.ts, index.ts
-    routes/        applications.ts, journal.ts, dashboard.ts    the URLs
-    controllers/   applications.ts, journal.ts, dashboard.ts    check the request, send the reply
-    services/      applications.ts, journal.ts, dashboard.ts,
-                   summary.ts, llmExtract.ts                    queries, rules, and the AI
-    validators/    schemas.ts
-    index.ts
-  drizzle/         migrations, committed
+    routes/        the URLs
+    controllers/   check the request and send the reply
+    services/      the rules, the queries and the AI
+    validators/    what a valid request looks like
+    db/            the tables
+  drizzle/         database migrations
+  tests/
 frontend/
-  public/          favicon and the share image
   src/
-    api/           one file per area, and every call to the backend
-    hooks/         what a page loads, and what it can do
-    components/    records/ and insights/
-    lib/           stages, dates, platforms, months
     pages/         short, they only put components in order
-    styles/        base.css, forms.css, records.css, insights.css
-    App.tsx
+    components/
+    hooks/         what a page loads, and what it can do
+    api/           every call to the backend
+    lib/           stages, dates, platforms, months
+    styles/
 ```
 
 A request moves through three layers. A route matches the URL, a controller
 checks the request and sends the reply, and a service does the work. Only
-services talk to the database, and none of them knows about requests.
+services talk to the application data, and none of them knows about requests.
 
-## API
+## Some choices I made
 
-| Route | Does |
-|---|---|
-| `POST /applications` | File an entry and read its posting |
-| `GET /applications` | List everything, newest first |
-| `PATCH /applications/:id/stage` | Change the stage and add a logbook entry |
-| `PATCH /applications/:id/date` | Change the applied date |
-| `PATCH /applications/:id/details` | Change platform, job type, and link |
-| `POST /applications/:id/reread` | Read a saved posting again |
-| `DELETE /applications/:id` | Delete an application and everything under it |
-| `GET /applications/:id/timeline` | Stage changes and notes in one dated list |
-| `POST /applications/:id/notes` | Add a note |
-| `PATCH` / `DELETE /applications/:id/notes/:noteId` | Edit or delete a note |
-| `DELETE /applications/:id/stage-events/:eventId` | Remove a stage change |
-| `GET /dashboard` | The insights numbers |
-| `GET /dashboard/responses?period=month\|quarter\|all` | Employer responses for a period |
-| `GET` / `POST /dashboard/summary` | Read, or write, the weekly summary |
-| `GET /api/health` | A quick check that the server is up |
+**Every stage change is saved, not only the latest one.** A rejected application
+may have reached an interview first. With only the current stage, that would be
+lost, and the insights would be wrong.
 
-## Database
+**The AI reads, but it doesn't count.** It picks facts out of a posting and puts
+the week into words. All the numbers come from the database and the backend. If
+the AI fails, your entry is still saved, and you can read the posting again later.
 
-Four tables:
-- `applications`: company, role, posting, current stage, applied date, platform,
-  job type, link, degree, and minimum years
-- `stage_events`: one row for every stage change, so history is never overwritten
-- `job_requirements`: the skills read from each posting
-- `notes`: your dated notes, one per row
+**The AI's answer isn't trusted.** It can be cut off, wrapped in other text, or
+say a job needs 99 years of experience. The backend checks everything before
+saving it.
 
-## Running it locally
+**Each skill has one name.** Postings say "JS", "Javascript" and "JavaScript".
+Those count as one skill, while Java and JavaScript stay separate.
 
-You need Node.js 20.19 or newer, a PostgreSQL database (local, or a free one on
-Neon), and a free Groq API key.
+**No passwords.** You sign in with a code sent to your email, so there is no
+password to store or leak.
+
+## Run it on your computer
+
+You need Node.js 20.19 or newer, a PostgreSQL database, and a free Groq API key.
+
+```bash
+# Backend
+cd backend
+npm install
+cp .env.example .env    # then fill in your own values
+npm run db:migrate      # creates the tables
+npm run dev             # http://localhost:4000
+```
+
+```bash
+# Frontend, in a second terminal
+cd frontend
+npm install
+npm run dev             # http://localhost:5173
+```
+
+With `SEND_REAL_EMAILS=false`, sign-in codes are printed in the backend terminal
+and no email is sent.
+
+## Tests
 
 ```bash
 cd backend
-cp .env.example .env     # fill in DATABASE_URL and GROQ_API_KEY
-npm install
-npx drizzle-kit migrate  # applies every migration in drizzle/
-npm run dev              # http://localhost:4000
+npm test
 ```
 
-```bash
-cd frontend
-npm install
-npm run dev              # http://localhost:5173
-```
-
-| Variable | Where | What |
-|---|---|---|
-| `DATABASE_URL` | backend | PostgreSQL connection string |
-| `GROQ_API_KEY` | backend | Groq API key |
-| `PORT` | backend | Optional, defaults to 4000 |
-| `VITE_API_URL` | frontend | Optional, defaults to `http://localhost:4000` |
-
-Run `npx drizzle-kit generate` only after you change `schema.ts`. It writes a
-new migration, and `migrate` applies it.
+They cover how skills are named and counted, and how the AI's answers are read.
+Groq is replaced by a fake answer, so they are free and need no internet.
 
 ## Deploying
 
-- **Database:** Neon
-- **Backend:** Render, with the root directory `backend`, build command
-  `npm install && npm run build`, start command `npm start`, and the two backend
-  variables set in its dashboard
-- **Frontend:** Vercel, with the root directory `frontend`, the Vite preset, and
-  `VITE_API_URL` pointing at the Render URL
+The frontend and the backend are two Vercel projects from this one repo, and the
+database is on Neon. Merging into `main` deploys both.
 
-Migrations don't run on deploy. Before merging a branch that adds one, run it
-against the production database by hand, with the connection string in quotes:
-
-```bash
-DATABASE_URL='your-connection-string' npx drizzle-kit migrate
-```
+Migrations don't run on deploy. Before merging a branch that adds one, run it on
+the live database by hand.
 
 ## License
 
 MIT
+
+---
+
+Made by Dean Harley Pal
