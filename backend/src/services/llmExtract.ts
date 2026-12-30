@@ -12,11 +12,13 @@ export async function extractPosting(jobDescription: string): Promise<ExtractedP
   const prompt = `Extract facts from this job posting.
 
 Rules for "requirements":
-- Use short, standard names, like "React", "TypeScript", "SQL", "Git", "Playwright", "Azure", "Node.js".
+- The job can be in any field, such as software, nursing, accounting, sales, or construction.
+- Include the specific things a person must know, use, or hold: tools, software, technologies, equipment, licenses, certifications, and job skills. Examples: "React", "SQL", "Excel", "QuickBooks", "PRC License", "Bookkeeping", "Patient Care", "Customer Service".
+- For software jobs, list the languages, frameworks, tools, and platforms, not general duties like "web development" or "coding".
+- Use short, standard names of 1 to 3 words.
 - One skill per item. Split combined phrases: "JavaScript or TypeScript" becomes "JavaScript" and "TypeScript".
-- Include only technologies, frameworks, languages, tools, and platforms.
-- Skip years of experience, degrees, soft skills, and generic phrases such as communication, teamwork, remote work, or quality mindset.
-- No duplicates. Maximum 20 items.
+- Skip years of experience, degrees, benefits, work setup, and personal traits such as communication, teamwork, hardworking, or attention to detail.
+- No duplicates. Maximum 20 items, most important first.
 
 Rules for "degree":
 - "required" if the posting requires a college degree and does not accept equivalent experience instead.

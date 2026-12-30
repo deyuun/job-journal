@@ -88,6 +88,12 @@ const SPELLINGS: Record<string, string[]> = {
   "Playwright": [],
   "Selenium": [],
   "JUnit": [],
+  "Excel": ["ms excel", "microsoft excel"],
+  "Microsoft Office": ["ms office", "microsoft office suite", "office 365", "microsoft 365"],
+  "Google Workspace": ["g suite", "google suite"],
+  "QuickBooks": ["quickbooks online"],
+  "PRC License": ["prc licensed", "prc id"],
+  "Driver's License": ["drivers license", "driving license"],
 };
 
 // "Node.js", "node js" and "NODEJS" all become "nodejs"
@@ -123,4 +129,32 @@ export function cleanSkills(skills: string[]): string[] {
   }
 
   return [...cleaned.values()];
+}
+
+export type SkillCount = { requirement: string; count: string };
+
+// Counts how many applications ask for each skill, most asked first. An
+// application that says both "JS" and "JavaScript" counts once
+export function countSkills(rows: Record<string, unknown>[]): SkillCount[] {
+  const skillsByApplication = new Map<number, string[]>();
+  for (const row of rows) {
+    const id = Number(row.application_id);
+    const skills = skillsByApplication.get(id) ?? [];
+    skills.push(String(row.requirement));
+    skillsByApplication.set(id, skills);
+  }
+
+  const totals = new Map<string, { name: string; count: number }>();
+  for (const skills of skillsByApplication.values()) {
+    for (const name of cleanSkills(skills)) {
+      const key = toKey(name);
+      const total = totals.get(key) ?? { name, count: 0 };
+      total.count += 1;
+      totals.set(key, total);
+    }
+  }
+
+  return [...totals.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .map((total) => ({ requirement: total.name, count: String(total.count) }));
 }
