@@ -28,7 +28,7 @@ export default function ApplicationRow({
 }: Props) {
   let toggleSymbol = "+";
   if (isExpanded) {
-    toggleSymbol = "-";
+    toggleSymbol = "−";
   }
 
   return (
@@ -104,22 +104,24 @@ export default function ApplicationRow({
 
       {isExpanded && (
         <div className="unfold">
-          <div
-            style={{
-              background: "var(--paper-raised)",
-              border: "1px solid var(--rule)",
-              borderTop: "none",
-              padding: "20px 22px 22px",
-              fontSize: 14,
-              lineHeight: 1.6,
-            }}
-          >
-            <DetailsRow app={app} onDateChange={onDateChange} onChanged={onChanged} />
-            <ReadPosting app={app} onChanged={onChanged} />
-            <Logbook applicationId={app.id} currentStage={app.currentStage} onChanged={onChanged} />
+          <div>
+            <div
+              style={{
+                background: "var(--paper-raised)",
+                border: "1px solid var(--rule)",
+                borderTop: "none",
+                padding: "20px 22px 22px",
+                fontSize: 14,
+                lineHeight: 1.6,
+              }}
+            >
+              <DetailsRow app={app} onDateChange={onDateChange} onChanged={onChanged} />
+              <ReadPosting app={app} onChanged={onChanged} />
+              <Logbook applicationId={app.id} currentStage={app.currentStage} onChanged={onChanged} />
 
-            <div style={{ whiteSpace: "pre-wrap", maxHeight: 300, overflow: "auto" }}>
-              {app.jobDescription}
+              <div style={{ whiteSpace: "pre-wrap", maxHeight: 300, overflow: "auto" }}>
+                {app.jobDescription}
+              </div>
             </div>
           </div>
         </div>

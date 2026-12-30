@@ -1,0 +1,302 @@
+@media (max-width: 720px) {
+  .sheet {
+    padding: 28px 18px;
+  }
+
+  .masthead {
+    margin-bottom: 24px;
+  }
+
+  .masthead-art {
+    display: none;
+  }
+
+  .masthead h1 {
+    font-size: 32px;
+  }
+
+  .tagline {
+    font-size: 15px;
+  }
+
+  /* The month's counts move under its name */
+  .month-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .month-meta {
+    flex-basis: 100%;
+    padding-left: 26px;
+  }
+
+  .month-body {
+    padding-left: 0;
+  }
+
+  /* Each application becomes a small card with three lines */
+  .month-body .ledger-row {
+    display: grid;
+    grid-template-columns: 6px 20px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "tab toggle company  company date"
+      "tab .      role     role    type"
+      "tab .      platform stage   del";
+    gap: 6px 10px;
+    padding: 16px 0;
+  }
+
+  .month-body .ledger-row > .tab {
+    grid-area: tab;
+    height: auto;
+    align-self: stretch;
+  }
+
+  /* The + sign has no class of its own, it's always the second thing in the row */
+  .month-body .ledger-row > :nth-child(2) { grid-area: toggle; }
+  .month-body .ledger-company { grid-area: company; font-size: 16px; }
+  .month-body .ledger-date { grid-area: date; width: auto; text-align: right; }
+  .month-body .ledger-type { grid-area: type; width: auto; text-align: right; align-self: start; }
+  .month-body .ledger-platform { grid-area: platform; width: auto; }
+  .month-body .stage-select { grid-area: stage; font-size: 16px; }
+
+  .month-body .ledger-row > .link-button {
+    grid-area: del;
+    justify-self: end;
+    padding: 10px 0 10px 8px;
+  }
+
+  /* There's room for the whole role here, so it can wrap */
+  .month-body .ledger-role {
+    grid-area: role;
+    white-space: normal;
+    mask-image: none;
+  }
+
+  /* An open application: less padding, and the fields use the full width.
+     The padding is set in the JSX, so it needs !important */
+  .month-body .ledger-row + .unfold > div > div {
+    padding: 16px 14px !important;
+  }
+
+  .link-field {
+    flex-basis: 100%;
+  }
+
+  /* === Forms === */
+
+  /* 16px stops phones from zooming in when a field is tapped */
+  .field input,
+  .field select,
+  .field textarea,
+  .field textarea.ruled,
+  .date-input,
+  .detail-input,
+  .note-box {
+    font-size: 16px;
+  }
+
+  /* The typewriter font is wide, so 14px is enough in an open entry */
+  .date-input,
+  .detail-input,
+  .month-body .stage-select {
+    font-size: 14px;
+  }
+
+  /* Only iPhones and iPads understand this. They zoom in on anything
+     under 16px, so they keep the larger size */
+  @supports (-webkit-touch-callout: none) {
+    .date-input,
+    .detail-input,
+    .month-body .stage-select {
+      font-size: 16px;
+    }
+  }
+
+  .intake {
+    padding: 22px 18px;
+  }
+
+  .file-btn {
+    width: 100%;
+    padding: 14px 26px;
+    font-size: 16px;
+  }
+
+  /* Bigger areas to tap */
+  .nav-tabs {
+    margin-bottom: 20px;
+  }
+
+  .nav-tabs a {
+    padding: 10px 0 6px;
+  }
+
+  .stub-link {
+    padding: 8px 0;
+  }
+
+  /* === Sign in === */
+
+  /* The margin line moves closer to the edge */
+  .auth-card {
+    padding: 20px 18px 0 38px;
+    background-image:
+      linear-gradient(
+        to right,
+        transparent 24px,
+        color-mix(in srgb, var(--rust) 45%, transparent) 24px,
+        color-mix(in srgb, var(--rust) 45%, transparent) 25px,
+        transparent 25px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 31px,
+        color-mix(in srgb, var(--pine) 14%, transparent) 31px,
+        color-mix(in srgb, var(--pine) 14%, transparent) 32px
+      );
+  }
+
+  .register-head {
+    letter-spacing: 0.06em;
+  }
+
+  .register-stub {
+    margin: 0 -18px 0 -38px;
+    padding: 12px 18px 14px 38px;
+  }
+
+  .guest-line {
+    line-height: 1.8;
+  }
+
+  /* === Insights === */
+
+  .stage-strip {
+    row-gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  .stage-box {
+    flex: 0 0 33.33%;
+  }
+
+  .stage-number {
+    font-size: 34px;
+  }
+
+  .summary-box {
+    padding: 16px;
+    margin-bottom: 32px;
+  }
+
+  /* The name goes above its squares */
+  .square-row {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .square-name {
+    width: auto;
+    flex: 1;
+  }
+
+  .squares {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .stamp-box {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+
+  .import-card {
+    padding: 24px 18px;
+  }
+
+  .import-card h2 {
+    padding-right: 64px;
+    font-size: 1.3rem;
+  }
+}
+
+/* Guest insights: the note comes first and the blacked-out page follows,
+   so nothing overlaps */
+@media (max-width: 720px) {
+  .insights-locked {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .locked-note {
+    order: -1;
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    margin: 12px 4px 24px;
+    padding: 28px 20px 22px;
+    transform: rotate(-0.6deg);
+  }
+}
+
+/* The account menu: an initial on the same line as the title */
+@media (max-width: 720px) {
+  .masthead-title {
+    gap: 12px;
+  }
+
+  .masthead-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .masthead h1 {
+    font-size: clamp(24px, 7.5vw, 32px);
+  }
+
+  .account-bar {
+    position: absolute;
+    top: 30px;
+    right: 18px;
+    z-index: 5;
+    margin: 0;
+  }
+
+  .account-trigger .account-email,
+  .account-trigger .account-caret {
+    display: none;
+  }
+
+  .account-initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-light);
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .account-panel-email {
+    display: block;
+    margin: 0;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+    word-break: break-all;
+  }
+
+  .account-item {
+    padding: 13px 14px;
+    font-size: 14px;
+  }
+}

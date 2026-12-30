@@ -5,6 +5,7 @@ import { monthKey } from "../lib/dates"
 import { groupByMonth } from "../lib/month"
 import { EmptyRecords } from "../components/records/EmptyRecords"
 import LoadingRecords from "../components/records/LoadingRecords"
+import ConfirmDelete from "../components/records/ConfirmDelete"
 
 type ApplicationsListProps = {
   visible: boolean;
@@ -12,13 +13,16 @@ type ApplicationsListProps = {
 };
 
 export default function ApplicationsList({ visible, onAdd }: ApplicationsListProps) {
-  const { apps, loading, load, changeStage, changeDate, remove } = useApplications(visible);
+  const { apps, loading, failed, load, changeStage, changeDate, remove } = useApplications(visible);
 
   // Which row (by application id) is expanded. null means nothing is expanded.
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   // Which months are open. Starts with only the current month
   const [openMonths, setOpenMonths] = useState<string[]>([monthKey(new Date())]);
+
+  // The entry someone is about to delete. null means no popup
+  const [toDelete, setToDelete] = useState<{ id: number; company: string } | null>(null);
 
   async function handleDateChange(id: number, value: string) {
     const saved = await changeDate(id, value);
@@ -32,14 +36,8 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     }
   }
 
-  async function handleDelete(id: number, company: string) {
-    const confirmed = window.confirm(
-      `Delete the ${company} application? This can't be undone.`,
-    );
-    if (!confirmed) {
-      return;
-    }
-    await remove(id);
+  function handleDelete(id: number, company: string) {
+    setToDelete({ id, company });
   }
 
   function toggleExpanded(id: number) {
@@ -61,6 +59,16 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
 
   if (loading) {
     return <LoadingRecords />;
+  }
+  if (failed && apps.length === 0) {
+    return (
+      <p className="empty-text">
+        Couldn't reach your records.{" "}
+        <button type="button" className="guest-link" onClick={load}>
+          Try again
+        </button>
+      </p>
+    );
   }
   if (apps.length === 0) {
     return <EmptyRecords onAdd={onAdd} />
@@ -84,6 +92,13 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
           onChanged={load}
         />
       ))}
+      {toDelete !== null && (
+        <ConfirmDelete
+          company={toDelete.company}
+          onDelete={() => remove(toDelete.id)}
+          onClose={() => setToDelete(null)}
+        />
+      )}
     </div>
   )
 }
