@@ -1,4 +1,5 @@
 import { extractedPostingSchema } from "../validators/schemas.js";
+import { cleanSkills } from "./skillNames.js";
 
 // What the AI finds in a posting
 export type ExtractedPosting = {
@@ -116,7 +117,7 @@ ${jobDescription}`;
     minYears = Math.round(years);
   }
 
-  return {requirements: result.data.requirements, degree, minYears};
+    return { requirements: cleanSkills(result.data.requirements), degree, minYears };
 }
 
 // The facts the backend counted for the last 7 days. The AI only puts them into words.
