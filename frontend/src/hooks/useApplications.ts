@@ -10,6 +10,7 @@ export function useApplications(visible: boolean) {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const isGuest = useContext(GuestContext);
+  const [failed, setFailed] = useState(false);
 
   async function load() {
     if (isGuest) {
@@ -18,8 +19,13 @@ export function useApplications(visible: boolean) {
       return;
     }
 
-    const data = await getApplications();
-    setApps(data);
+    try {
+      const data = await getApplications();
+      setApps(data);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
     setLoading(false);
   }
 
@@ -70,7 +76,8 @@ export function useApplications(visible: boolean) {
 
   return { 
     apps, 
-    loading, 
+    loading,
+    failed, 
     load, 
     changeStage, 
     changeDate, 

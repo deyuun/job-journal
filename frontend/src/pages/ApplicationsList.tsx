@@ -13,7 +13,7 @@ type ApplicationsListProps = {
 };
 
 export default function ApplicationsList({ visible, onAdd }: ApplicationsListProps) {
-  const { apps, loading, load, changeStage, changeDate, remove } = useApplications(visible);
+  const { apps, loading, failed, load, changeStage, changeDate, remove } = useApplications(visible);
 
   // Which row (by application id) is expanded. null means nothing is expanded.
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -59,6 +59,16 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
 
   if (loading) {
     return <LoadingRecords />;
+  }
+  if (failed && apps.length === 0) {
+    return (
+      <p className="empty-text">
+        Couldn't reach your records.{" "}
+        <button type="button" className="guest-link" onClick={load}>
+          Try again
+        </button>
+      </p>
+    );
   }
   if (apps.length === 0) {
     return <EmptyRecords onAdd={onAdd} />
