@@ -4,6 +4,7 @@ import "./styles/forms.css";
 import "./styles/records.css";
 import "./styles/insights.css";
 import "./styles/auth.css";
+import "./styles/confirm.css";
 import "./styles/mobile.css";
 import AddApplication from "./pages/AddApplication";
 import ApplicationsList from "./pages/ApplicationsList";

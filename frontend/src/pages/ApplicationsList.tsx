@@ -5,6 +5,7 @@ import { monthKey } from "../lib/dates"
 import { groupByMonth } from "../lib/month"
 import { EmptyRecords } from "../components/records/EmptyRecords"
 import LoadingRecords from "../components/records/LoadingRecords"
+import ConfirmDelete from "../components/records/ConfirmDelete"
 
 type ApplicationsListProps = {
   visible: boolean;
@@ -20,6 +21,9 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
   // Which months are open. Starts with only the current month
   const [openMonths, setOpenMonths] = useState<string[]>([monthKey(new Date())]);
 
+  // The entry someone is about to delete. null means no popup
+  const [toDelete, setToDelete] = useState<{ id: number; company: string } | null>(null);
+
   async function handleDateChange(id: number, value: string) {
     const saved = await changeDate(id, value);
 
@@ -32,14 +36,8 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     }
   }
 
-  async function handleDelete(id: number, company: string) {
-    const confirmed = window.confirm(
-      `Delete the ${company} application? This can't be undone.`,
-    );
-    if (!confirmed) {
-      return;
-    }
-    await remove(id);
+  function handleDelete(id: number, company: string) {
+    setToDelete({ id, company });
   }
 
   function toggleExpanded(id: number) {
@@ -84,6 +82,13 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
           onChanged={load}
         />
       ))}
+      {toDelete !== null && (
+        <ConfirmDelete
+          company={toDelete.company}
+          onDelete={() => remove(toDelete.id)}
+          onClose={() => setToDelete(null)}
+        />
+      )}
     </div>
   )
 }
