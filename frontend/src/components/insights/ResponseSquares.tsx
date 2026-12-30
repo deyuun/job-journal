@@ -138,9 +138,7 @@ export default function ResponseSquares() {
         })}
       </div>
       <p className="insight-note">
-        Applications filed during this period only. 
-        Responded means the application moved beyond applied. Ghosted applications still count if they received a response first. 
-        Applications without a platform or job type are excluded.
+        Responded means it moved past applied, even if it was ghosted later.
       </p>
       <p className="square-legend">
         <span className="square filled" /> <span>responded</span>
