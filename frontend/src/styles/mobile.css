@@ -205,3 +205,23 @@
   }
 }
 
+/* Guest insights: the note comes first and the blacked-out page follows,
+   so nothing overlaps */
+@media (max-width: 720px) {
+  .insights-locked {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .locked-note {
+    order: -1;
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    margin: 12px 4px 24px;
+    padding: 28px 20px 22px;
+    transform: rotate(-0.6deg);
+  }
+}
