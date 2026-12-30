@@ -39,7 +39,7 @@ export async function forgetSummary(userId: string) {
 // The AI never sees anything else
 async function collectWeekFacts(userId: string): Promise<WeekFacts> {
   const filedRows = await database.execute(sql`
-    SELECT company, role, platform
+    SELECT company, role, platform, COUNT(*) OVER () AS total
     FROM applications
     WHERE user_id = ${userId}
     AND date_applied >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '7 days'
@@ -99,6 +99,13 @@ async function collectWeekFacts(userId: string): Promise<WeekFacts> {
     filed.push({ company: String(row.company), role: String(row.role), platform });
   }
 
+  // How many there really are, since the list above stops at 15
+  let filedCount = 0;
+  const firstFiled = filedRows.rows[0];
+  if (firstFiled) {
+    filedCount = Number(firstFiled.total);
+  }
+
   const stageChanges: WeekFacts["stageChanges"] = [];
   for (const row of changeRows.rows) {
     stageChanges.push({
@@ -132,7 +139,8 @@ async function collectWeekFacts(userId: string): Promise<WeekFacts> {
   }
 
   return { 
-    filed, 
+    filed,
+    filedCount, 
     stageChanges, 
     notes, 
     quietCount, 
@@ -167,7 +175,7 @@ export async function writeSummary(userId: string): Promise<SummaryResult | null
   // Nothing happened, so there's nothing to write about and no need for the AI
   if (facts.filed.length === 0 && facts.stageChanges.length === 0 && facts.notes.length === 0) {
     return {
-      summary: "A quiet week: I filed nothing, nothing moved, and I wrote no notes.",
+      summary: "A quiet week. I filed nothing, nothing moved, and I wrote no notes.",
       writtenAt: new Date().toISOString(),
       facts,
       cached: false,
