@@ -647,39 +647,65 @@
   color: var(--ink-soft);
 }
 
+/* An empty page, ruled like the sign in card. It waits a moment before it
+   shows, so a fast start doesn't flash */
 .opening {
-  padding: 64px 16px;
-  text-align: center;
+  height: 288px;
+  padding: 24px 30px 0 64px;
+  border: 1px solid var(--rule);
+  background-color: var(--paper-light);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 46px,
+      color-mix(in srgb, var(--rust) 45%, transparent) 46px,
+      color-mix(in srgb, var(--rust) 45%, transparent) 47px,
+      transparent 47px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      color-mix(in srgb, var(--pine) 14%, transparent) 31px,
+      color-mix(in srgb, var(--pine) 14%, transparent) 32px
+    );
+  animation: opening-in 0.3s ease-out 0.25s backwards;
 }
 
-.typed-line {
-  display: inline-block;
-  box-sizing: content-box;
-  width: calc(var(--letters) * 1ch);
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-align: left;
-  vertical-align: bottom;
-  font-family: 'IBM Plex Mono', monospace;
-  letter-spacing: 0;
+.opening-title {
+  margin: 0;
+  height: 40px;
+  line-height: 40px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 18px;
   color: var(--ink-soft);
-  border-right: 2px solid var(--rust);
-  animation:
-    typed-line-type calc(var(--letters) * 0.06s) steps(var(--letters)) 0.3s backwards,
-    typed-line-caret 0.8s step-end infinite;
 }
 
-@keyframes typed-line-type {
-  from { width: 0; }
+/* One line of ink. It's drawn from left to right, stays, then fades */
+.opening-line {
+  display: block;
+  height: 2px;
+  margin-top: 30px;
+  background: var(--pine);
+  opacity: 0.55;
+  transform-origin: left;
+  animation: opening-write 3.2s ease-in-out infinite backwards;
 }
 
-@keyframes typed-line-caret {
-  50% { border-color: transparent; }
+@keyframes opening-in {
+  from { opacity: 0; }
+}
+
+@keyframes opening-write {
+  0% { transform: scaleX(0); }
+  25%, 80% { transform: scaleX(1); opacity: 0.55; }
+  100% { transform: scaleX(1); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .typed-line {
+  .opening,
+  .opening-line {
     animation: none;
   }
 }
