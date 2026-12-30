@@ -3,8 +3,9 @@ import { useResponses } from "../../hooks/useResponses"
 
 type ReplyItem = {name: string; total: number; responded: number};
 
-// The most squares in one row. Past this, one square stands for several applications
-const MAX_SQUARES = 20;
+// The most squares in one row. A bigger group is drawn as 10 squares, so 85
+// responses out of 100 fills 9 of them
+const MAX_SQUARES = 15;
 
 const PERIODS: {key: Period; label: string}[] = [
   {key: "month", label: "last 30 days"},
@@ -12,20 +13,24 @@ const PERIODS: {key: Period; label: string}[] = [
   {key: "all", label: "all time"},
 ]
 
-// One entry per square: true = filled (responded), false = empty.
-// unit is how many applications one square stands for.
-function buildSquares(responded: number, total: number, unit: number): boolean[] {
-  const squareCount = Math.ceil(total / unit);
+// One entry per square: true = filled (responded), false = empty
+function buildSquares(responded: number, total: number): boolean[] {
+  let squareCount = total;
+  let filledCount = responded;
 
-  let filledCount = Math.round(responded / unit);
-  // Any group that has a response shows atleast one filled square
-  if (responded > 0 && filledCount === 0) {
-    filledCount = 1;
+  if (total > MAX_SQUARES) {
+    squareCount = MAX_SQUARES;
+    filledCount = Math.round((responded / total) * MAX_SQUARES);
+
+    // Rounding can't hide the only response, or make it look like everyone responded
+    if (responded > 0 && filledCount === 0) {
+      filledCount = 1;
+    }
+    if (responded < total && filledCount === MAX_SQUARES) {
+      filledCount = MAX_SQUARES - 1;
+    }
   }
-  if (filledCount > squareCount) {
-    filledCount = squareCount;
-  }
-  
+
   const squares: boolean[] = [];
   for (let i = 0; i < squareCount; i++) {
     if (i < filledCount) {
@@ -37,14 +42,14 @@ function buildSquares(responded: number, total: number, unit: number): boolean[]
   return squares;
 }
 
-// One row: the name. a square per application, and the count in words
-function squareRow(item: ReplyItem, unit: number) {
-  const squares = buildSquares(item.responded, item.total, unit);
+// One row: the name, its squares, and the count in words
+function squareRow(item: ReplyItem) {
+  const squares = buildSquares(item.responded, item.total);
 
   return (
     <div className="square-row" key={item.name}>
       <span className="square-name">{item.name}</span>
-      <div className="squares" role="img" aria-label={`${item.name}: ${item.responded} responded out of ${item.total} sent`}>
+      <div className="squares" role="img" aria-label={`${item.name}: ${item.responded} of ${item.total} responded`}>
         {squares.map((isFilled, index) => {
           let squareClass = "square";
           if (isFilled) {
@@ -53,7 +58,7 @@ function squareRow(item: ReplyItem, unit: number) {
           return <span className={squareClass} key={index} />;
         })}
       </div>
-      <span className="square-count">{item.responded} responded, {item.total} sent</span>
+      <span className="square-count">{item.responded} of {item.total} responded</span>
     </div>
   )
 }
@@ -83,29 +88,6 @@ export default function ResponseSquares() {
     }
   }
 
-  // How many applications one square for. It stays 1 until the biggest group has more than MAX_SQUARES applications
-  let biggestGroup = 0;
-  for (const item of platformReplies) {
-    if (item.total > biggestGroup) {
-      biggestGroup = item.total;
-    }
-  }
-  for (const item of jobTypeReplies) {
-    if (item.total > biggestGroup) {
-      biggestGroup = item.total;
-    }
-  }
-  
-  let squareUnit = 1;
-  if (biggestGroup > MAX_SQUARES) {
-    squareUnit = Math.ceil(biggestGroup / MAX_SQUARES);
-  }
-  
-  let scaleText = "";
-  if (squareUnit > 1) {
-    scaleText = `one square is ${squareUnit} applications`
-  }
-  
   let showResponses = false;
   if (platformReplies.length > 0 || jobTypeReplies.length > 0 || period !== "all") {
     showResponses = true;
@@ -138,12 +120,11 @@ export default function ResponseSquares() {
         })}
       </div>
       <p className="insight-note">
-        Responded means it moved past applied, even if it was ghosted later.
+        More green means more responses. The exact numbers are on the right.
       </p>
       <p className="square-legend">
         <span className="square filled" /> <span>responded</span>
         <span className="square" /> <span>no response yet</span>
-          {scaleText !== "" && <span>{scaleText}</span>}
       </p>
 
       {platformReplies.length === 0 && jobTypeReplies.length === 0 && (
@@ -155,14 +136,14 @@ export default function ResponseSquares() {
       {platformReplies.length > 0 && (
         <div>
           <p className="sub-label">By platform</p>
-            {platformReplies.map((item) => squareRow(item, squareUnit))}
+            {platformReplies.map((item) => squareRow(item))}
         </div>
       )}
 
       {jobTypeReplies.length > 0 && (
         <div>
           <p className="sub-label">By job type</p>
-            {jobTypeReplies.map((item) => squareRow(item, squareUnit))}
+            {jobTypeReplies.map((item) => squareRow(item))}
         </div>
       )}
     </section>
