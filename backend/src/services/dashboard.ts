@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { database } from "../db/index.js";
+import { countSkills } from "./skillNames.js";
 
 export type Period = "month" | "quarter" | "all";
 
@@ -15,15 +16,16 @@ export async function getDashboardNumbers(userId: string) {
     GROUP BY e.stage
   `);
 
-  const topSkills = await database.execute(sql`
-    SELECT r.requirements AS requirement, COUNT(*) AS count
+  // Counted in skillNames.ts and not here, because the database would see
+  // "JS" and "JavaScript" as two different skills
+  const skillRows = await database.execute(sql`
+    SELECT r.application_id, r.requirements AS requirement
     FROM job_requirements r
     JOIN applications a ON a.id = r.application_id
     WHERE a.user_id = ${userId}
-    GROUP BY r.requirements
-    ORDER BY count DESC, r.requirements ASC
-    LIMIT 10
+    ORDER BY r.id
   `);
+  const topSkills = countSkills(skillRows.rows).slice(0, 10);
 
   // how many applications are sitting at each stage RIGHT NOW
   const currentStanding = await database.execute(sql`
@@ -93,7 +95,7 @@ export async function getDashboardNumbers(userId: string) {
   return {
     funnel: funnel.rows,
     currentStanding: currentStanding.rows,
-    topSkills: topSkills.rows,
+    topSkills,
     stalledApplications: stalledApplications.rows,
     degrees: degrees.rows,
     yearsAsked: yearsAsked.rows,
