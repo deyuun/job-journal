@@ -334,6 +334,11 @@
   line-height: 1.25;
 }
 
+.locked-note h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+}
+
 .locked-note p {
   margin: 0 0 18px;
   line-height: 1.5;
