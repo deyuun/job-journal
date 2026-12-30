@@ -27,6 +27,14 @@ export default function App() {
   const { user, loading, refetch } = useCurrentUser();
   const [checkedOnce, setCheckedOnce] = useState(false);
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [recordsOpened, setRecordsOpened] = useState(false);
+
+  // Records stay on the page once opened, so coming back to them is instant
+  useEffect(() => {
+    if (page === "list") {
+      setRecordsOpened(true);
+    }
+  }, [page]);
 
   useEffect(() => {
     if (loading === false) {
@@ -205,7 +213,11 @@ export default function App() {
         <div hidden={page !== "add"}>
           <AddApplication />
         </div>
-        {page === "list" && <ApplicationsList onAdd={() => setPage("add")} />}
+        {recordsOpened && (
+          <div hidden={page !== "list"}>
+            <ApplicationsList visible={page === "list"} onAdd={() => setPage("add")} />
+          </div>
+        )}
         {page === "dashboard" && isGuest && <InsightsLocked onSignIn={leaveGuest} />}
         {page === "dashboard" && isGuest === false && <Dashboard />}
       </div>

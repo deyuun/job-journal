@@ -1,4 +1,5 @@
 import Funnel from "../components/insights/Funnel"
+import LoadingInsights from "../components/insights/LoadingInsights"
 import QuietList from "../components/insights/QuietList"
 import RequirementStamps from "../components/insights/RequirementStamps"
 import ResponseSquares from "../components/insights/ResponseSquares"
@@ -11,7 +12,7 @@ export default function Dashboard() {
   const { data, reload } = useDashboard();
 
   if (!data) {
-    return <p style={{ color: "var(--ink-soft)" }}>Loading...</p>;
+    return <LoadingInsights />;
   }
 
   return (

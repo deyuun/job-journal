@@ -6,7 +6,7 @@ import { toApplication } from "../lib/guestAdapter";
 
 // Loads the list of applications and holds the things you can do to one.
 // Guests read and write this browser's storage signed-in people use the API
-export function useApplications() {
+export function useApplications(visible: boolean) {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const isGuest = useContext(GuestContext);
@@ -24,8 +24,10 @@ export function useApplications() {
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    if (visible) {
+      load();
+    }
+  }, [visible]);
 
   async function changeStage(id: number, stage: string) {
     if (isGuest) {

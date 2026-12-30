@@ -310,3 +310,43 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* Loading: reuses the motion from the loading records page */
+.loading-insights {
+  animation: loading-in 0.2s ease-out 0.3s backwards;
+}
+
+.loading-summary .ghost-blank {
+  margin-bottom: 14px;
+}
+
+.loading-stage {
+  height: 72px;
+}
+
+.loading-bar {
+  height: 6px;
+  margin-bottom: 38px;
+  background-color: var(--rule);
+}
+
+.loading-insights .ghost-blank,
+.loading-bar {
+  transform-origin: left;
+  animation: rule-line 0.5s ease-out 0.4s backwards;
+}
+
+/* The real bars grow to their size once */
+.skill-fill {
+  transform-origin: left;
+  animation: rule-line 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-insights,
+  .loading-insights .ghost-blank,
+  .loading-bar,
+  .skill-fill {
+    animation: none;
+  }
+}

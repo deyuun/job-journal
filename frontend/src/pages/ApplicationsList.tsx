@@ -7,11 +7,12 @@ import { EmptyRecords } from "../components/records/EmptyRecords"
 import LoadingRecords from "../components/records/LoadingRecords"
 
 type ApplicationsListProps = {
+  visible: boolean;
   onAdd: () => void;
 };
 
-export default function ApplicationsList({ onAdd }: ApplicationsListProps) {
-  const { apps, loading, load, changeStage, changeDate, remove } = useApplications();
+export default function ApplicationsList({ visible, onAdd }: ApplicationsListProps) {
+  const { apps, loading, load, changeStage, changeDate, remove } = useApplications(visible);
 
   // Which row (by application id) is expanded. null means nothing is expanded.
   const [expandedId, setExpandedId] = useState<number | null>(null);
