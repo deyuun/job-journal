@@ -28,10 +28,10 @@ export async function showResponses(req: Request, res: Response) {
 }
 
 // GET /dashboard/summary: this person's last summary, if there is one. It never calls the AI
-export function showSummary(_req: Request, res: Response) {
+export async function showSummary(_req: Request, res: Response) {
   const userId = currentUserId(res);
 
-  res.json(getSavedSummary(userId));
+  res.json(await getSavedSummary(userId));
 }
 
 // POST /dashboard/summary: writes this person's summary for the week

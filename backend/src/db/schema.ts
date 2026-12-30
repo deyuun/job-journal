@@ -145,3 +145,14 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+// The last weekly summary of each person. One row per person
+export const weeklySummaries = pgTable("weekly_summaries", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  // What the summary was written from, saved as text to tell if anything changed
+  facts: text("facts").notNull(),
+  summary: text("summary").notNull(),
+  writtenAt: timestamp("written_at").notNull(),
+});

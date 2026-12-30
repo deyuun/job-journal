@@ -1,6 +1,7 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { writeWeeklySummary, type WeekFacts } from "./llmExtract.js";
 import { database } from "../db/index.js";
+import { weeklySummaries } from "../db/schema.js";
 
 export type SummaryResult = {
   summary: string | null;
@@ -9,42 +10,29 @@ export type SummaryResult = {
   cached: boolean;
 };
 
-// The last summary, kept in memory so pressing the button again with nothing
-// new doesn't spend the free tier. It's cleared when the server restarts
-// It's one variable for the whole server, so it has to become per user
-// before more than one person uses the app
-type CachedSummary = {
-  factsKey: string;
-  text: string;
-  writtenAt: string;
-  facts: WeekFacts;
-};
+async function findSummary(userId: string) {
+  const rows = await database
+    .select()
+    .from(weeklySummaries)
+    .where(eq(weeklySummaries.userId, userId));
 
-
-// The last summary of each person, kept in memory so pressing the button
-// again with nothing new doesn't spend the free tier. The key is the user id,
-// so one person never sees another's summary. It's cleared when the server restarts
-const cachedSummaries = new Map<string, CachedSummary>();
-
-// The most people kept. When it's full, the one who wrote longest ago is dropped
-const MAX_CACHED = 500;
-
-function saveSummary(userId: string, entry: CachedSummary) {
-  // Adding a person again moves them to the end, so the first one in the map is the oldest
-  cachedSummaries.delete(userId);
-  cachedSummaries.set(userId, entry);
-
-  if (cachedSummaries.size > MAX_CACHED) {
-    const oldest = cachedSummaries.keys().next().value;
-    if (oldest !== undefined) {
-      cachedSummaries.delete(oldest);
-    }
-  }
+  return rows[0];
 }
 
-// Forgets this person's saved summary, for when their account is deleted
-export function forgetSummary(userId: string) {
-  cachedSummaries.delete(userId);
+// Adds this person's summary, or replaces the one they had
+async function saveSummary(userId: string, facts: string, summary: string, writtenAt: Date) {
+  await database
+    .insert(weeklySummaries)
+    .values({ userId, facts, summary, writtenAt })
+    .onConflictDoUpdate({
+      target: weeklySummaries.userId,
+      set: { facts, summary, writtenAt },
+    });
+}
+
+// Forgets this person's saved summary, for when something in it was deleted
+export async function forgetSummary(userId: string) {
+  await database.delete(weeklySummaries).where(eq(weeklySummaries.userId, userId));
 }
 
 // Counts what happened in the last 7 days to this person's applications
@@ -154,23 +142,18 @@ async function collectWeekFacts(userId: string): Promise<WeekFacts> {
 
 
 // This person's last summary, if there is one. It never calls the AI
-export function getSavedSummary(userId: string): SummaryResult {
-  const saved = cachedSummaries.get(userId);
+export async function getSavedSummary(userId: string): Promise<SummaryResult> {
+  const saved = await findSummary(userId);
 
   if (saved === undefined) {
-    return { 
-      summary: null, 
-      writtenAt: null, 
-      facts: null, 
-      cached: false 
-    };
+    return { summary: null, writtenAt: null, facts: null, cached: false };
   }
 
-  return { 
-    summary: saved.text, 
-    writtenAt: saved.writtenAt, 
-    facts: saved.facts, 
-    cached: true 
+  return {
+    summary: saved.summary,
+    writtenAt: saved.writtenAt.toISOString(),
+    facts: JSON.parse(saved.facts) as WeekFacts,
+    cached: true,
   };
 }
 
@@ -192,13 +175,13 @@ export async function writeSummary(userId: string): Promise<SummaryResult | null
   }
 
   // The same facts as last time, so the same summary is still right
-  const saved = cachedSummaries.get(userId);
-  if (saved !== undefined && saved.factsKey === factsKey) {
-    return { 
-      summary: saved.text, 
-      writtenAt: saved.writtenAt, 
-      facts: saved.facts, 
-      cached: true 
+  const saved = await findSummary(userId);
+  if (saved !== undefined && saved.facts === factsKey) {
+    return {
+      summary: saved.summary,
+      writtenAt: saved.writtenAt.toISOString(),
+      facts,
+      cached: true,
     };
   }
 
@@ -210,16 +193,13 @@ export async function writeSummary(userId: string): Promise<SummaryResult | null
     return null;
   }
 
-  const writtenAt = new Date().toISOString();
-  saveSummary(userId, { 
-    factsKey, 
-    text, writtenAt, 
-    facts 
-  });
+  const writtenAt = new Date();
+  await saveSummary(userId, factsKey, text, writtenAt);
 
-  return { 
-    summary: text, 
-    writtenAt, facts, 
-    cached: false 
+  return {
+    summary: text,
+    writtenAt: writtenAt.toISOString(),
+    facts,
+    cached: false,
   };
 }

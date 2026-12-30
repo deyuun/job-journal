@@ -5,6 +5,7 @@ import { extractPosting, type ExtractedPosting } from "./llmExtract.js";
 import { ownsApplication } from "./ownership.js";
 import type { guestEntrySchema } from "../validators/schemas.js";
 import type z from "zod";
+import { forgetSummary } from "./summary.js";
 
 export type NewApplication = {
   company: string;
@@ -211,14 +212,17 @@ export async function deleteApplication(id: number, userId: string): Promise<boo
     return false;
   }
 
-  await database.transaction(async (tx) => {
-    await tx.delete(stageEvents).where(eq(stageEvents.applicationId, id));
-    await tx.delete(jobRequirements).where(eq(jobRequirements.applicationId, id));
-    await tx.delete(notes).where(eq(notes.applicationId, id));
-    await tx
+  await database.transaction(async (transaction) => {
+    await transaction.delete(stageEvents).where(eq(stageEvents.applicationId, id));
+    await transaction.delete(jobRequirements).where(eq(jobRequirements.applicationId, id));
+    await transaction.delete(notes).where(eq(notes.applicationId, id));
+    await transaction
       .delete(applications)
       .where(and(eq(applications.id, id), eq(applications.userId, userId)));
   });
+
+  // The weekly summary may mention this entry or its notes, so it goes too
+  await forgetSummary(userId);
 
   return true;
 }
