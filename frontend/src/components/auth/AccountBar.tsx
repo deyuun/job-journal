@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { deleteAccount, signOutUser } from "../../api";
+import { deleteAccount, getExport, signOutUser } from "../../api";
+import { downloadCsv, recordsToCsv } from "../../lib/csv";
+import { toDateInputValue } from "../../lib/dates";
 
 type Props = {
   email: string;
@@ -10,6 +12,8 @@ export default function AccountBar({ email }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Closes the menu when someone clicks elsewhere or presses Escape
@@ -49,11 +53,33 @@ export default function AccountBar({ email }: Props) {
     // Always start from the plain menu, never from an old confirmation
     setConfirming(false);
     setError("");
+    setDownloadError("");
     setOpen(true);
   }
 
   async function handleSignOut() {
     await signOutUser();
+  }
+
+  async function handleDownload() {
+    setDownloading(true);
+    setDownloadError("");
+
+    try {
+      const records = await getExport();
+
+      if (records.length === 0) {
+        setDownloadError("There's nothing to download yet.");
+      } else {
+        const today = toDateInputValue(new Date().toISOString());
+        downloadCsv(recordsToCsv(records), `job-journal-${today}.csv`);
+        setOpen(false);
+      }
+    } catch {
+      setDownloadError("Couldn't get your records. Try again in a moment.");
+    }
+
+    setDownloading(false);
   }
 
   async function handleDelete() {
@@ -74,6 +100,11 @@ export default function AccountBar({ email }: Props) {
   let deleteLabel = "Yes, delete everything";
   if (busy) {
     deleteLabel = "Deleting...";
+  }
+
+  let downloadLabel = "Download my records";
+  if (downloading) {
+    downloadLabel = "Getting your records...";
   }
 
   // Phones show this letter instead of the whole address
@@ -99,6 +130,10 @@ export default function AccountBar({ email }: Props) {
             <p className="account-panel-email">{email}</p>
             {confirming === false && (
               <>
+                <button className="account-item" onClick={handleDownload} disabled={downloading}>
+                  {downloadLabel}
+                </button>
+                {downloadError !== "" && <p className="account-error" role="alert">{downloadError}</p>}
                 <button className="account-item" onClick={handleSignOut}>
                   Sign out
                 </button>
