@@ -233,42 +233,39 @@
   border-bottom-color: var(--pine);
 }
 
-/* Degree and years: stamped boxes with a big number */
-.stamp-row {
+/* Degree and years: a printed form, with the numbers written on the blanks */
+.blank-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 8px;
+  gap: 8px 48px;
 }
 
-.stamp-box {
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-  padding: 8px 16px 6px 16px;
-  min-width: 112px;
-  transform: rotate(-1.5deg);
+.blank-group {
+  flex: 1 1 260px;
 }
 
-.stamp-box:nth-child(even) {
-  transform: rotate(1deg);
+.blank-line {
+  margin: 0;
+  padding: 6px 0;
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
 }
 
-/* A count of zero stays in place but fades, so the boxes with numbers stand out */
-.stamp-box.empty {
+.blank-line.empty {
   opacity: 0.55;
 }
 
-.stamp-number {
-  font-family: 'Fraunces', serif;
-  font-size: 38px;
-  line-height: 1.1;
-}
-
-.stamp-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.blank {
+  display: inline-block;
+  min-width: 48px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-bottom: 1.5px solid var(--ink);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--pine);
 }
 
 .quiet-head {
