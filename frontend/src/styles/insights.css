@@ -347,3 +347,16 @@
     animation: none;
   }
 }
+
+/* The sentence under the response squares */
+.response-time {
+  margin: 18px 0 0;
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.response-time b {
+  font-weight: 600;
+  color: var(--pine);
+}

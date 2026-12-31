@@ -3,6 +3,8 @@ import { database } from "../db/index.js";
 import { countSkills } from "./skillNames.js";
 
 export type Period = "month" | "quarter" | "all";
+// Fewer responses than this say too little about how long they usually take
+const MIN_RESPONSES = 5;
 
 // The numbers for one person's insights page. Every query is filtered by
 // user_id, so nobody sees anyone else's data.
@@ -85,6 +87,32 @@ export async function getDashboardNumbers(userId: string) {
     WHERE user_id = ${userId}
     AND degree IS NULL
   `);
+  
+  // Days from the date applied to the first change after it. Ghosted is left
+  // out, because it means nobody responded. PERCENTILE_CONT(0.5) is the middle
+  // value, so one very slow company doesn't change it much
+  const responseRows = await database.execute(sql`
+    SELECT COUNT(*) AS count,
+      PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY waits.days) AS typical,
+      MAX(waits.days) AS longest
+    FROM (
+      SELECT GREATEST(MIN(e.occurred_at)::date - a.date_applied::date, 0) AS days
+      FROM applications a
+      JOIN stage_events e ON e.application_id = a.id
+      WHERE a.user_id = ${userId}
+      AND e.stage NOT IN ('applied', 'ghosted')
+      GROUP BY a.id
+    ) waits
+  `);
+
+  let responseTime: { typicalDays: number; longestDays: number } | null = null;
+  const responseRow = responseRows.rows[0];
+  if (responseRow && Number(responseRow.count) >= MIN_RESPONSES) {
+    responseTime = {
+      typicalDays: Math.round(Number(responseRow.typical)),
+      longestDays: Number(responseRow.longest),
+    };
+  }
 
   let unreadPostings = 0;
   const unreadRow = unread.rows[0];
@@ -100,6 +128,7 @@ export async function getDashboardNumbers(userId: string) {
     degrees: degrees.rows,
     yearsAsked: yearsAsked.rows,
     unreadPostings,
+    responseTime,
   };
 }
 

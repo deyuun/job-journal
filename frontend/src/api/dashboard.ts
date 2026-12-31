@@ -8,6 +8,8 @@ export type DashboardData = {
   degrees: {degree: string; count: number}[];
   yearsAsked: {bucket: string; count: number}[];
   unreadPostings: number;
+  // null until enough companies have responded
+  responseTime: { typicalDays: number; longestDays: number } | null;
 }
 
 export async function getDashboard(): Promise<DashboardData> {
@@ -25,6 +27,7 @@ export async function getDashboard(): Promise<DashboardData> {
     degrees: data.degrees,
     yearsAsked: data.yearsAsked,
     unreadPostings: data.unreadPostings,
+    responseTime: data.responseTime ?? null,
   };
 }
 

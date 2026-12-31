@@ -3,6 +3,7 @@ import LoadingInsights from "../components/insights/LoadingInsights"
 import QuietList from "../components/insights/QuietList"
 import RequirementStamps from "../components/insights/RequirementStamps"
 import ResponseSquares from "../components/insights/ResponseSquares"
+import ResponseTime from "../components/insights/ResponseTime"
 import StageStrip from "../components/insights/StageStrip"
 import ThisWeek from "../components/insights/ThisWeek"
 import TopSkills from "../components/insights/TopSkills"
@@ -21,6 +22,7 @@ export default function Dashboard() {
       <StageStrip currentStanding={data.currentStanding} />
       <Funnel funnel={data.funnel} />
       <ResponseSquares />
+      <ResponseTime responseTime={data.responseTime} />
       <RequirementStamps
         degrees={data.degrees}
         yearsAsked={data.yearsAsked}
