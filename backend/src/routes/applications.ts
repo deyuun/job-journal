@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { handleCreate, handleDate, handleDelete, handleDetails, handleList, handleReread, handleStage, importApplicationsController } from "../controllers/applications.js";
+import { handleCreate, handleDate, handleDelete, handleDetails, handleExport, handleList, handleReread, handleStage, importApplicationsController } from "../controllers/applications.js";
 
 export const router = Router();
 
 router.post("/", handleCreate);
 router.get("/", handleList);
+router.get("/export", handleExport);
 router.post("/import", importApplicationsController);
 router.patch("/:id/stage", handleStage);
 router.patch("/:id/date", handleDate);

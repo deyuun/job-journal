@@ -2,7 +2,7 @@ import LegalPage from "../components/LegalPage";
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy" updated="December 30, 2026">
+    <LegalPage title="Privacy" updated="December 31, 2026">
       <h2>The short version</h2>
       <p>
         Your journal is yours. It is not sold, there are no ads, and you can
@@ -47,7 +47,8 @@ export default function Privacy() {
       <h2>Your rights</h2>
       <p>
         You can ask to see your data, get a copy, correct it, delete it, or
-        object to how it is used. If you think your data was handled wrongly,
+        object to how it is used. To get a copy, open the menu under your email and choose Download my records.
+        If you think your data was handled wrongly,
         you can also complain to the National Privacy Commission of the
         Philippines.
       </p>
