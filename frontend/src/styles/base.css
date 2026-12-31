@@ -351,3 +351,9 @@ Everything sits inside this centered column. */
   margin: 0;
   padding-left: 20px;
 }
+
+/* Every dropdown list uses the paper colors */
+select option {
+  background-color: var(--paper-light);
+  color: var(--ink);
+}
