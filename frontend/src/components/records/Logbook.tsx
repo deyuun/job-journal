@@ -178,6 +178,7 @@ export default function Logbook({ applicationId, currentStage, onChanged }: Prop
       <div style={{ marginTop: 8 }}>
         <textarea
           className="note-box"
+          rows={1}
           style={{ minHeight: 20 }}
           placeholder="Write what happened..."
           value={noteDraft}

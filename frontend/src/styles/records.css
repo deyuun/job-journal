@@ -184,13 +184,15 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: 26px;
   resize: vertical;
+  /* Grows with the note. Browsers without this keep one line and scroll */
+  field-sizing: content;
   font-family: 'Public Sans', sans-serif;
   font-size: 14px;
   color: var(--ink);
   line-height: 1.4;
-  padding: 6px 12px;
+  padding: 2px 12px;
   border: 1px solid var(--rule);
   background-color: var(--paper-light);
   background-attachment: local;
