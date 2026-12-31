@@ -25,10 +25,11 @@ I use it for my own job search.
 - **Shows what's working:** how far applications get, which platforms reply, and
   which skills come up most
 - **Writes two sentences about the week**, using numbers the backend counted
+- **Lets you leave with everything:** download all your records as a CSV file
 
 You can try it without an account. Guest entries stay in your browser.
 
-<img width="1600" height="2038" alt="The insights page" src="https://github.com/user-attachments/assets/c24e87fe-571c-47fa-bc51-8f1ad0da16cb" />
+<img width="1600" height="2042" alt="insights" src="https://github.com/user-attachments/assets/72d68c04-7a7f-45f7-b3c0-981370f59608" />
 
 ## Built with
 
