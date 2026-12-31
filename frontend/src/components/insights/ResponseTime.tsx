@@ -24,7 +24,7 @@ export default function ResponseTime({ responseTime }: Props) {
   return (
     <p className="response-time">
       So far, companies usually respond <b>{usualText(typicalDays)}</b>.
-      {longestDays > typicalDays && ` The longest wait was ${longestDays} days.`}
+      {longestDays > typicalDays && longestDays > 1 && ` The longest wait was ${longestDays} days.`}
     </p>
   );
 }
