@@ -114,6 +114,22 @@
   cursor: not-allowed;
 }
 
+/* The button, with a message beside it once the entry is saved */
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.filed-note {
+  margin: 6px 0 0;
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  color: var(--pine);
+  overflow-wrap: anywhere;
+}
+
 /* The small italic line above the button */
 .form-note {
   font-family: 'Fraunces', serif;

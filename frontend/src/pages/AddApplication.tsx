@@ -13,6 +13,8 @@ export default function AddApplication() {
   const [jobDescription, setJobDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // The company that was just filed, for the message beside the button
+  const [filedCompany, setFiledCompany] = useState("");
   const [platform, setPlatform] = useState("");
   const [jobUrl, setJobUrl] = useState("");
   const [jobType, setJobType] = useState("");
@@ -21,6 +23,7 @@ export default function AddApplication() {
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
 
     e.preventDefault();
+    setFiledCompany("");
 
 
     if (!company || !role || !jobDescription || !platform){
@@ -64,6 +67,7 @@ export default function AddApplication() {
         return;
       }
 
+      setFiledCompany(company);
       setCompany("");
       setRole("");
       setPlatform("");
@@ -78,6 +82,7 @@ export default function AddApplication() {
       await createApplication({
         company, role, platform, jobUrl: link, jobType, jobDescription
       });
+      setFiledCompany(company);
       setCompany("");
       setRole("");
       setPlatform("");
@@ -95,6 +100,11 @@ export default function AddApplication() {
     }
   }
 
+  let filedText = "";
+  if (filedCompany !== "") {
+    filedText = `${filedCompany} is filed. It's in your records.`;
+  }
+
   let buttonText = 'File this entry';
   if (saving) {
     buttonText = "Filing..."
@@ -108,7 +118,8 @@ export default function AddApplication() {
   return (
     <div>
       <p className="section-label">New entry</p>
-      <form className="intake" onSubmit={handleSubmit}>
+      {/* Typing the next entry clears the message about the last one */}
+      <form className="intake" onSubmit={handleSubmit} onChange={() => setFiledCompany("")}>
         <div className="intake-row">
           <div className="field">
             <label>Company</label>
@@ -163,11 +174,13 @@ export default function AddApplication() {
         </p>
         
         {error && <p style={{ color: "var(--rust)", fontSize: 13}}>{error}</p>}
-        <button className="file-btn" type="submit" disabled={saving}>
-          {buttonText}
-        </button>    
+        <div className="file-row">
+          <button className="file-btn" type="submit" disabled={saving}>
+            {buttonText}
+          </button>
+          <p className="filed-note" role="status">{filedText}</p>
+        </div>
       </form>
     </div>
   )
 }
-
