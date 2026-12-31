@@ -22,6 +22,7 @@ import {
 import { currentUserId } from "../middleware/requireUser.js";
 import { takeAiTurn } from "../services/aiLimit.js";
 import { takeImport, takeNewApplication } from "../services/writeLimits.js";
+import { exportRecords } from "../services/exportRecords.js";
 
 // POST /applications
 export async function handleCreate(req: Request, res: Response) {
@@ -82,6 +83,14 @@ export async function handleList(_req: Request, res: Response) {
 
   const all = await listApplications(userId);
   res.json(all);
+}
+
+// GET /applications/export
+export async function handleExport(_req: Request, res: Response) {
+  const userId = currentUserId(res);
+
+  const records = await exportRecords(userId);
+  res.json(records);
 }
 
 /// PATCH /applications/:id/stage
