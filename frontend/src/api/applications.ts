@@ -15,6 +15,29 @@ export type Application = {
   minYears: number | null;
 };
 
+// One application with everything in it, for the download
+export type ExportedRecord = Omit<Application, "id"> & {
+  skills: string[];
+  stages: { 
+    date: string; 
+    text: string 
+  }[];
+  notes: { 
+    date: string; 
+    text: string 
+  }[];
+};
+
+export async function getExport(): Promise<ExportedRecord[]> {
+  const res = await apiFetch(`${BASE_URL}/applications/export`);
+
+  if (!res.ok) {
+    throw new Error("Failed to load the records to download");
+  }
+
+  return res.json();
+}
+
 export async function importApplications(entries: GuestApplication[]): Promise<boolean> {
   try {
     const response = await apiFetch(`${BASE_URL}/applications/import`, {
