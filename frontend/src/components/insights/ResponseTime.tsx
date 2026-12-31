@@ -2,27 +2,29 @@ type Props = {
   responseTime: { typicalDays: number; longestDays: number } | null;
 };
 
-function daysText(days: number): string {
+function usualText(days: number): string {
   if (days === 0) {
-    return "less than a day";
+    return "on the same day";
   }
   if (days === 1) {
-    return "1 day";
+    return "in about a day";
   }
-  return `${days} days`;
+  return `in about ${days} days`;
 }
 
-// How long companies take to respond, in one sentence. It says "so far" because
-// it covers all time, whichever period is picked above it
+// How long companies take to respond, in one sentence. It covers all time,
+// whichever period is picked above it
 export default function ResponseTime({ responseTime }: Props) {
   if (responseTime === null) {
     return null;
   }
 
+  const { typicalDays, longestDays } = responseTime;
+
   return (
     <p className="response-time">
-      So far, a response usually takes <b>{daysText(responseTime.typicalDays)}</b>.
-      The longest took {daysText(responseTime.longestDays)}.
+      So far, companies usually respond <b>{usualText(typicalDays)}</b>.
+      {longestDays > typicalDays && ` The longest wait was ${longestDays} days.`}
     </p>
   );
 }
