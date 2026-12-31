@@ -127,7 +127,7 @@ export default function AddApplication() {
           </div>
           <div className="field">
             <label>Role</label>
-            <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Junior backend developer"/>
+            <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Office assistant"/>
           </div>
         </div>
 
