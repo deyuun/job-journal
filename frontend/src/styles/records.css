@@ -293,3 +293,71 @@
     animation: none;
   }
 }
+
+/* Browsers that support this can style the open list. Others skip this
+   part and show their own list, which works the same */
+@supports (appearance: base-select) {
+  .stage-select,
+  .stage-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .stage-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    /* Wide enough for "assessment", so every row lines up */
+    min-width: 9.4em;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .stage-select::picker-icon {
+    content: "▾";
+  }
+
+  .stage-select::picker(select) {
+    /* Opens below the box, and above it only when there's no room */
+    position-try-order: normal;
+    margin: 1px 0;
+    padding: 2px 0;
+    background: var(--paper-light);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: 0 5px 14px rgba(31, 42, 36, 0.2);
+  }
+
+  .stage-select option {
+    min-height: 0;
+    padding: 5px 12px 5px 9px;
+  }
+
+  /* The check mark takes up space, so the picked stage is bold instead */
+  .stage-select option::checkmark {
+    display: none;
+  }
+
+  .stage-select option:checked {
+    font-weight: 600;
+  }
+
+  .stage-select option:hover {
+    background: var(--pine);
+    color: var(--paper-light);
+  }
+
+  /* The arrow keys show an outline, so only one row is ever filled */
+  .stage-select option:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: -2px;
+  }
+
+  /* Taller rows for fingers */
+  @media (max-width: 720px) {
+    .stage-select option {
+      padding: 11px 12px 11px 9px;
+    }
+  }
+}
