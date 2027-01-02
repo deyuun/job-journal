@@ -305,17 +305,18 @@
 
 .search-bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  /* Same height open or closed, so the list doesn't jump */
-  min-height: 34px;
+  /* A set height, so opening the search can't push the list down */
+  height: 36px;
   margin-bottom: 6px;
 }
 
 /* The word that opens the search. auto keeps it on the right */
 .search-bar .search-open {
+  height: 36px;
   margin: 0 0 0 auto;
-  padding: 6px 0;
+  padding: 0;
 }
 
 /* Takes the space that's left, which pushes the line to the right */
@@ -327,16 +328,40 @@
   font-style: italic;
   font-size: 14px;
   color: var(--ink-soft);
-  overflow-wrap: anywhere;
+  /* One line only, a long search gets cut with ... */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* The underline is on the box around both, so "clear" shows up
-   inside the line and nothing moves */
+/* A slip of paper with the line on it. "close" sits inside the line,
+   so nothing moves when it shows up */
 .search-field {
   display: flex;
   align-items: baseline;
+  box-sizing: border-box;
   width: 260px;
+  height: 36px;
+  padding: 0 8px;
+  background: var(--paper-raised);
   border-bottom: 1px solid var(--rule);
+  /* Hinged on the right, where "find" was */
+  transform-origin: right center;
+  animation: fold-out 0.35s ease-out;
+}
+
+/* Starts turned away, then folds flat against the page */
+@keyframes fold-out {
+  from {
+    transform: perspective(500px) rotateY(75deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-field {
+    animation: none;
+  }
 }
 
 .search-field:focus-within {
@@ -367,31 +392,32 @@
   font-style: italic;
 }
 
-/* On a phone the line takes the full width and the count goes under it */
+/* On a phone the line is about half the width, on the right,
+   with the count beside it like on a computer */
 @media (max-width: 720px) {
-  .search-bar {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-
   .search-field {
-    width: 100%;
+    width: 50%;
+    /* Any narrower and the placeholder gets cut off */
+    min-width: 205px;
+    padding: 0 6px;
   }
 
+  /* Less space before the words, for the same reason */
+  .search-input {
+    padding-left: 2px;
+  }
+
+  /* Room is tight, so a long "no match" note can use two lines */
   .search-note {
-    order: 1;
-    flex-basis: 100%;
-    min-height: 20px;
-  }
-
-  /* As tall as the open line, so nothing shifts when it opens */
-  .search-bar .search-open {
-    min-height: 33px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
   }
 
   /* A bigger area to tap */
   .search-field .link-button {
-    padding: 6px 0 6px 12px;
+    padding: 6px 0 6px 8px;
   }
 }
 
