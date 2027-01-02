@@ -321,6 +321,7 @@
 
 /* Takes the space that's left, which pushes the line to the right */
 .search-note {
+  display: -webkit-box;
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -412,6 +413,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     white-space: normal;
   }
 
