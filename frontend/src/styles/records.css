@@ -296,6 +296,97 @@
   }
 }
 
+/* =======
+   SEARCH
+   A short line on the right, written on like a note in the margin.
+   The result count sits on the left of the same row
+   =======
+*/
+
+.search-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+/* Takes the space that's left, which pushes the line to the right */
+.search-note {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* The underline is on the box around both, so "clear" shows up
+   inside the line and nothing moves */
+.search-field {
+  display: flex;
+  align-items: baseline;
+  width: 260px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.search-field:focus-within {
+  border-bottom-color: var(--ink);
+}
+
+.search-field .link-button {
+  margin: 0;
+  padding: 0 0 0 8px;
+}
+
+/* 16px stops phones from zooming in when it's tapped */
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0 6px 7px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Fraunces', serif;
+  font-style: normal;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.search-input::placeholder {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* On a phone the line takes the full width and the count goes under it */
+@media (max-width: 720px) {
+  .search-bar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .search-field {
+    width: 100%;
+  }
+
+  .search-note {
+    order: 1;
+    flex-basis: 100%;
+    min-height: 20px;
+  }
+
+  /* A bigger area to tap */
+  .search-field .link-button {
+    padding: 6px 0 6px 12px;
+  }
+}
+
+/* Months can't be closed during a search, so they don't look clickable */
+.searching .month-row {
+  cursor: default;
+}
+
 /* Browsers that support this can style the open list. Others skip this
    part and show their own list, which works the same */
 @supports (appearance: base-select) {
