@@ -24,6 +24,15 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
   // The entry someone is about to delete. null means no popup
   const [toDelete, setToDelete] = useState<{ id: number; company: string } | null>(null);
 
+  // What's typed on the search line. Empty means show everything
+  const [search, setSearch] = useState("");
+
+  // The search line stays hidden until "find" is clicked
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  const term = search.trim().toLowerCase();
+  const isSearching = term !== "";
+
   async function handleDateChange(id: number, value: string) {
     const saved = await changeDate(id, value);
 
@@ -48,7 +57,17 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     }
   }
 
+  function closeSearch() {
+    setSearch("");
+    setIsSearchOpen(false);
+  }
+
   function toggleMonth(key: string) {
+    // Search results stay open, so there's nothing to toggle
+    if (isSearching) {
+      return;
+    }
+
     if (openMonths.includes(key)) {
       // Already open, so close it by leaving it out of the list
       setOpenMonths(openMonths.filter((openKey) => openKey !== key));
@@ -74,15 +93,61 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     return <EmptyRecords onAdd={onAdd} />
   }
 
-  const groups = groupByMonth(apps);
+  // Every text includes "", so an empty search keeps all of them
+  const matches = apps.filter((app) => {
+    const company = app.company.toLowerCase();
+    const role = app.role.toLowerCase();
+    return company.includes(term) || role.includes(term);
+  });
+
+  const groups = groupByMonth(matches);
+
+  let resultNote = "";
+  if (isSearching) {
+    if (matches.length === 0) {
+      resultNote = `No company or role matches "${search.trim()}".`;
+    } else {
+      resultNote = `${matches.length} found`;
+    }
+  }
+
+  let listClass = "";
+  if (isSearching) {
+    listClass = "searching";
+  }
 
   return (
-    <div>
+    <div className={listClass}>
+      <div className="search-bar">
+        <p className="search-note" aria-live="polite">{resultNote}</p>
+        {!isSearchOpen && (
+          <button type="button" className="link-button search-open" onClick={() => setIsSearchOpen(true)}>
+            find
+          </button>
+        )}
+        {isSearchOpen && (
+          <div className="search-field">
+            <input
+              type="text"
+              className="search-input"
+              aria-label="Search by company or role"
+              placeholder="  company or role…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoFocus
+            />
+            <button type="button" className="link-button" onClick={closeSearch}>
+              close
+            </button>
+          </div>
+        )}
+      </div>
+
       {groups.map((group) => (
         <MonthGroup
           key={group.key}
           group={group}
-          isOpen={openMonths.includes(group.key)}
+          isOpen={isSearching || openMonths.includes(group.key)}
           expandedId={expandedId}
           onToggleMonth={() => toggleMonth(group.key)}
           onToggleApp={toggleExpanded}
