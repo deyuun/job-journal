@@ -307,7 +307,15 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
+  /* Same height open or closed, so the list doesn't jump */
+  min-height: 34px;
   margin-bottom: 6px;
+}
+
+/* The word that opens the search. auto keeps it on the right */
+.search-bar .search-open {
+  margin: 0 0 0 auto;
+  padding: 6px 0;
 }
 
 /* Takes the space that's left, which pushes the line to the right */
@@ -374,6 +382,11 @@
     order: 1;
     flex-basis: 100%;
     min-height: 20px;
+  }
+
+  /* As tall as the open line, so nothing shifts when it opens */
+  .search-bar .search-open {
+    min-height: 33px;
   }
 
   /* A bigger area to tap */
