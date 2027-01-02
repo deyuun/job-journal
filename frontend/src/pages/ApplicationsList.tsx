@@ -27,6 +27,9 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
   // What's typed on the search line. Empty means show everything
   const [search, setSearch] = useState("");
 
+  // The search line stays hidden until "find" is clicked
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
   const term = search.trim().toLowerCase();
   const isSearching = term !== "";
 
@@ -52,6 +55,11 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     } else {
       setExpandedId(id);
     }
+  }
+
+  function closeSearch() {
+    setSearch("");
+    setIsSearchOpen(false);
   }
 
   function toggleMonth(key: string) {
@@ -112,21 +120,27 @@ export default function ApplicationsList({ visible, onAdd }: ApplicationsListPro
     <div className={listClass}>
       <div className="search-bar">
         <p className="search-note" aria-live="polite">{resultNote}</p>
-        <div className="search-field">
-          <input
-            type="text"
-            className="search-input"
-            aria-label="Search by company or role"
-            placeholder=" company or role..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {isSearching && (
-            <button type="button" className="link-button" onClick={() => setSearch("")}>
-              clear
+        {!isSearchOpen && (
+          <button type="button" className="link-button search-open" onClick={() => setIsSearchOpen(true)}>
+            find
+          </button>
+        )}
+        {isSearchOpen && (
+          <div className="search-field">
+            <input
+              type="text"
+              className="search-input"
+              aria-label="Search by company or role"
+              placeholder="  company or role…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoFocus
+            />
+            <button type="button" className="link-button" onClick={closeSearch}>
+              close
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {groups.map((group) => (
